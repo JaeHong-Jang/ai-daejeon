@@ -1,0 +1,15 @@
+# 로컬 도구의 실행 기록과 임시 조사 파일
+/.fablize/
+/.omc/
+/.omx/
+/.tmp_*/
+/.agents/
+/.codex/
+/.aws/
+
+# 개인 환경 설정
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
