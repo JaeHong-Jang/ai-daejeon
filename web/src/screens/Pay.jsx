@@ -14,12 +14,15 @@ export default function Pay({ body, cfg, setCfg, open }) {
   const key = JSON.stringify(body)
   useEffect(() => {
     let live = true
-    api('matches', { ...body, sort: 'salary', q: '', band: '' }).then(d => live && setList(d), e => live && setError(e.message))
+    // 한 번에 60곳까지만 오므로 안정과 적정을 따로 받아 합친다
+    Promise.all(['', '안정', '적정'].map(band => api('matches', { ...body, sort: 'salary', q: '', band }))).then(
+      ([d, a, b]) => live && setList({ ...d, good: [...a.companies, ...b.companies].sort((x, y) => (y.salary.high ?? 0) - (x.salary.high ?? 0)) }),
+      e => live && setError(e.message))
     return () => { live = false }
   }, [key])
   if (!list) return error ? <Failed error={error} /> : <Loading>연봉을 모으는 중입니다</Loading>
   const good = list.bands['안정'] + list.bands['적정']
-  const shown = list.companies.filter(c => c.band === '안정' || c.band === '적정').slice(0, 12)
+  const shown = list.good.slice(0, 12)
   const rows = shown.length ? shown : list.companies.slice(0, 12)
   return (
     <div className="stack">

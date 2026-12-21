@@ -1,7 +1,5 @@
 # 대전 모의지원
 
-> 남아도 돼유?
-
 이력서를 올리면 대전 회사별로 **내가 몇 칸인지, 얼마를 받을지, 왜 부족한지** 보여 주는 웹사이트입니다. 수시 모의지원처럼 10칸으로 표시합니다.
 
 **써 보기:** https://daejeon-apply.azurewebsites.net
@@ -9,8 +7,6 @@
 대전 × AI 120분 해커톤(2026-12-21) 출품작입니다.
 
 ## 왜 만들었나
-
-이번 역은 '쉬었음', 다음 역은 대전입니다.
 
 - **구직을 쉬던 청년**은 해 온 일이 어느 회사에 쓰이는지 알기 어렵습니다. 2026년 11월에 '쉬었음'이라고 답한 15~29세는 35만 6천 명입니다([고용동향 기사](https://www.dt.co.kr/article/12100865)).
 - **일자리를 찾아 주는 상담사**는 서류에 시간을 뺏깁니다. 대전고용센터가 서류를 AI에 맡긴 시범사업에서는 1인당 상담 시간이 18분에서 73.8분으로 늘었습니다([고용노동부](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19802)). 정부 시범사업의 결과이며 이 서비스의 효과가 아닙니다.
@@ -25,7 +21,7 @@
 4. 부족한 역량을 체크하면 칸이 몇 개 오르는지 바로 다시 계산합니다.
 5. 근거 문장, 채울 역량, 회사 다섯 곳을 모은 "상담용 한 장"을 A4 한 쪽으로 인쇄합니다.
 
-칸, 연봉, 인원은 코드가 계산합니다. AI는 역량과 근거를 찾고 설명 문장을 만드는 데만 씁니다.
+칸, 연봉, 인원은 코드가 계산합니다. AI는 역량과 근거를 찾고, 희망 직무를 고르고, 설명 문장을 만드는 데만 씁니다. AI가 끊겨도 역량 사전과 정해 둔 문장으로 같은 화면이 나옵니다.
 
 ## 데이터
 
@@ -51,11 +47,10 @@ python -m uvicorn server.main:app --port 8000
 
 ## 더 보기
 
-[백엔드 설계](docs/ARCHITECTURE.md) · [화면 설계](docs/DESIGN.md) · [이력서 채점](eval/README.md) · [검색 방식 비교](rag/README.md) · [소개 페이지](docs/index.html)
+[AI 에이전트 구조](harness/README.md) · [AI가 끊겼을 때](harness/policies/failure-policy.md) · [백엔드 설계](docs/ARCHITECTURE.md) · [화면 설계](docs/DESIGN.md) · [이력서 채점](eval/README.md) · [검색 방식 비교](rag/README.md) · [소개 페이지](docs/index.html)
 
 ## 쓴 것
 
 - 서버: Python, FastAPI, LangChain, BM25 검색(rank-bm25), PyMuPDF, python-docx
 - 화면: React, Vite, Pretendard, Lucide
-- 첫 화면의 승강장 그림은 AI로 만들었습니다. 실제 인물이 아닙니다.
-- AI: Claude API. 이력서는 서버에 저장하지 않으며, 분석할 때 글이 Claude API로 전달됩니다.
+- AI: Claude API. 이력서는 서버에 저장하지 않으며, 이름과 연락처를 가린 글만 분석할 때 Claude API로 전달됩니다.

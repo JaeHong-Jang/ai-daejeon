@@ -8,10 +8,13 @@ export async function api(path, body) {
   const form = body instanceof FormData
   let res
   try {
-    res = await fetch(`/api/${path}`, body && {
-      method: 'POST',
-      headers: form ? undefined : { 'Content-Type': 'application/json' },
-      body: form ? body : JSON.stringify(body),
+    res = await fetch(`/api/${path}`, {
+      signal: AbortSignal.timeout(45000), // 서버는 길어도 30초 안에 답한다
+      ...(body && {
+        method: 'POST',
+        headers: form ? undefined : { 'Content-Type': 'application/json' },
+        body: form ? body : JSON.stringify(body),
+      }),
     })
   } catch {
     throw new Error('서버에 연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.')
