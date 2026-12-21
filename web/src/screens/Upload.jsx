@@ -1,11 +1,55 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, FileText, Lock, Search, Upload as UploadIcon, UserRound, X } from 'lucide-react'
 import { api } from '../api.js'
-import { Failed, PrefPicker, SectionHead, won } from '../parts.jsx'
+import { BandTag, Failed, Meter, PrefPicker, Salary, SectionHead, tidy } from '../parts.jsx'
 
 const TYPES = ['pdf', 'docx', 'txt', 'md']
 
-export default function Upload({ options, health, cfg, setCfg, start }) {
+// 첫 화면의 승차권은 예시 이력서로 서버가 계산한 값을 그대로 보여 준다.
+const DEMO = {
+  job_id: 'backend_web', have: ['프로그래밍 언어', '백엔드 프레임워크', 'REST API', 'Git', '프론트엔드 개발', '정보처리기사'],
+  experience: { projects: 2, interns: 1, certs: ['정보처리기사'], awards: 1 }, prefs: [], gu: '', sort: 'cells', q: '플랜아이',
+}
+
+function DemoTicket() {
+  const [co, setCo] = useState(null)
+  const [on, setOn] = useState(false)
+  const [auto, setAuto] = useState(true)
+  useEffect(() => {
+    Promise.all([[], ['SQL']].map(added => api('matches', { ...DEMO, added }))).then(r => setCo(r.map(d => d.companies[0])), () => {})
+  }, [])
+  useEffect(() => {
+    if (!co || !auto) return
+    const t = setTimeout(() => setOn(v => !v), on ? 3600 : 1800)
+    return () => clearTimeout(t)
+  }, [co, on, auto])
+  if (!co?.[0]) return <div className="demo" />
+  const c = co[on ? 1 : 0]
+  return (
+    <div className="demo">
+      <div className="demo-main">
+        <p className="demo-label">예시 이력서로 넣어 본 결과</p>
+        <h2>{tidy(c.name)}</h2>
+        <p className="demo-meta">{c.gu} · 백엔드·웹 개발</p>
+        <p className="demo-cells"><b>{c.cells}</b>칸 <BandTag band={c.band} /></p>
+        <Meter cells={c.cells} before={c.cells_before} band={c.band} size="mid" />
+      </div>
+      <div className="demo-stub">
+        <p>예상 신입 연봉</p>
+        <Salary salary={c.salary} />
+        <button type="button" aria-pressed={on} onClick={() => { setAuto(false); setOn(!on) }}>{on ? 'SQL을 채웠습니다' : 'SQL을 채우면?'}</button>
+      </div>
+    </div>
+  )
+}
+
+const HOW = [
+  ['근거를 찾습니다', 'AI가 이력서에서 역량을 찾고 근거 문장을 그대로 보여 줍니다. 원문에 없는 문장은 버립니다.'],
+  ['칸을 셉니다', '필수·우대 역량, 경험, 자격으로 낸 점수를 회사 규모와 평균 연봉으로 정한 기준선과 비교합니다. 칸은 AI가 아니라 정해 둔 식이 계산합니다.'],
+  ['채워 봅니다', '부족한 역량을 체크하면 몇 칸이 되는지 바로 다시 계산합니다. 무엇부터 준비할지 정할 수 있습니다.'],
+]
+
+export default function Upload({ options, cfg, setCfg, start }) {
   const [input, setInput] = useState(null) // { file } | { sample }
   const [pasting, setPasting] = useState(false)
   const [text, setText] = useState('')
@@ -52,15 +96,20 @@ export default function Upload({ options, health, cfg, setCfg, start }) {
   }
 
   return (
-    <form onSubmit={submit} className="stack" noValidate>
-      <section className="board hero">
-        <h1>남아도 돼유?</h1>
-        <p>이력서 한 장으로 보는 대전 회사 모의지원</p>
-        {health && <small>대전 회사 {won(health.companies)}곳 · {health.base_month.replace('-', '년 ')}월 자료</small>}
-      </section>
+    <>
+    <section className="hero">
+      <div className="wrap">
+        <div className="hero-copy">
+          <h1>남아도 돼유?</h1>
+          <p>서울로 가기 전에, 대전 회사부터 넣어 보세요. 이력서 한 장이면 회사마다 몇 칸인지, 무엇을 채우면 되는지 보여 줍니다.</p>
+        </div>
+        <DemoTicket />
+      </div>
+    </section>
 
-      <div className="split even">
-        <section className="card pad" aria-labelledby="h-cv">
+    <form onSubmit={submit} className="wrap apply" noValidate>
+      <div className="card sheet">
+        <section aria-labelledby="h-cv">
           <SectionHead no="01" id="h-cv" title="이력서" note="PDF, DOCX, TXT, MD · 5MB까지" />
           {pasting ? (
             <div className="paste">
@@ -83,11 +132,8 @@ export default function Upload({ options, health, cfg, setCfg, start }) {
             </button>
           )}
           <input ref={picker} type="file" hidden accept=".pdf,.docx,.txt,.md" onChange={e => { take(e.target.files[0]); e.target.value = '' }} />
-          <div className="row">
-            <button type="button" className="link" onClick={() => { setPasting(!pasting); setError('') }}>{pasting ? '파일로 올리기' : '글로 붙여 넣기'}</button>
-            </div>
-          <p className="muted lock"><Lock size={14} aria-hidden />이력서는 저장하지 않습니다. 분석할 때 글이 Claude API로 전달됩니다.</p>
-          <h3>예시 이력서로 먼저 보기</h3>
+          <button type="button" className="link paste-toggle" onClick={() => { setPasting(!pasting); setError('') }}>{pasting ? '파일로 올리기' : '글로 붙여 넣기'}</button>
+          <h3>이력서가 없다면 예시로 보기</h3>
           <div className="samples">
             {options.samples.map(s => (
               <button type="button" key={s.id} className="sample" aria-pressed={!pasting && input?.sample === s.id} onClick={() => sample(s)}>
@@ -97,7 +143,7 @@ export default function Upload({ options, health, cfg, setCfg, start }) {
           </div>
         </section>
 
-        <section className="card pad column" aria-labelledby="h-job">
+        <section aria-labelledby="h-job">
           <SectionHead no="02" id="h-job" title="희망 직무" />
           <label className="field">하고 싶은 일
             <span className="with-btn">
@@ -123,12 +169,30 @@ export default function Upload({ options, health, cfg, setCfg, start }) {
           </label>
           <SectionHead no="03" title="원하는 회사 조건" note={`${cfg.prefs.length} / 3`} />
           <PrefPicker {...{ options, cfg, setCfg }} />
-          <div className="submit">
-            {error && <Failed error={error} />}
-            <button className="primary" disabled={finding}>모의지원 시작<ArrowRight size={18} aria-hidden /></button>
-          </div>
         </section>
+        <div className="submit">
+          <p className="lock"><Lock size={15} aria-hidden />이력서는 저장하지 않습니다. 분석할 때 글이 Claude API로 전달됩니다.</p>
+          {error && <Failed error={error} />}
+          <button className="primary big-btn" disabled={finding}>모의지원 시작<ArrowRight size={20} aria-hidden /></button>
+        </div>
       </div>
     </form>
+
+    <section className="wrap why" aria-labelledby="h-why">
+      <h2 id="h-why">이번 역은 ‘쉬었음’,<br />다음 역은 대전입니다</h2>
+      <p className="why-text">구직을 쉬던 청년은 해 온 일이 어느 회사에 쓰이는지 알기 어렵고, 일자리를 찾아 주는 상담사는 서류에 시간을 뺏깁니다. 이력서 한 장을 넣으면 지금 맞는 대전 회사와 다음에 채울 역량이 한 화면에 나옵니다.</p>
+      <ul className="why-nums">
+        <li><b>35만 6천<small>명</small></b><span>‘쉬었음’이라고 답한 15~29세</span><small>국가데이터처 2026년 11월 고용동향</small></li>
+        <li><b>48.1<small>%</small></b><span>취업 희망 1순위가 대전인 대학생</span><small>HRD4U 2022년, 대전 7개 대학 873명</small></li>
+        <li><b>5.3<small>%</small></b><span>마음에 둔 대전 중소기업이 있는 대학생</span><small>같은 조사</small></li>
+        <li><b>18<small>분</small> → 73.8<small>분</small></b><span>서류를 AI에 맡기자 늘어난 1인당 상담 시간</span><small>대전고용센터 2026년 시범사업 결과. 이 서비스의 효과가 아닙니다</small></li>
+      </ul>
+    </section>
+
+    <section className="wrap how" aria-labelledby="h-how">
+      <h2 id="h-how">이렇게 계산합니다</h2>
+      <ol>{HOW.map(([t, d], i) => <li key={t}><b>{i + 1}</b><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    </section>
+    </>
   )
 }

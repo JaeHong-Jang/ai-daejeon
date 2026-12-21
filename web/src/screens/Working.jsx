@@ -24,7 +24,7 @@ export default function Working({ work, cancel }) {
   return (
     <div className="split even working">
       <section className="card pad" aria-labelledby="h-work">
-        <SectionHead no="02" id="h-work" title="분석 중" note={`${sec}초`} />
+        <SectionHead id="h-work" title="분석 중" note={`${sec}초`} />
         <ol className="steps" aria-live="polite">
           {steps.map(([title, doing, done], i) => (
             <li key={title} className={done ? 'done' : active(i) ? 'now' : error && i === step ? 'bad' : ''}>

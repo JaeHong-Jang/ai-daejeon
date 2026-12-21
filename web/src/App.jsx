@@ -103,9 +103,10 @@ export default function App() {
       <header className="top">
         <div className="wrap">
           <button className="brand" onClick={() => name !== 'upload' && go('upload')}>
-            <img src="/mark.svg" alt="" width="30" height="30" />대전 모의지원
+            <img src="/mark.svg" alt="" width="34" height="34" />대전 모의지원
           </button>
           <span className="product">남아도 돼유?</span>
+          {!work && !analysis && health && <span className="count">대전 회사 <b>{health.companies.toLocaleString()}</b>곳 · 2026년 10월 자료</span>}
           {!work && analysis && (
             <nav aria-label="화면">
               {tabs.map(([id, label], i) => (
@@ -117,11 +118,11 @@ export default function App() {
           )}
         </div>
       </header>
-      <main className="wrap">
-        {bootError ? <Failed error={bootError} retry={boot} />
+      <main className={!work && name === 'upload' ? 'home' : 'wrap'}>
+        {bootError ? <div className="wrap"><Failed error={bootError} retry={boot} /></div>
           : !options ? <Loading>불러오는 중입니다</Loading>
           : work ? <Working work={work} cancel={() => { run.current++; setWork(null) }} />
-          : name === 'upload' ? <Upload {...{ options, health, cfg, setCfg, start }} />
+          : name === 'upload' ? <Upload {...{ options, cfg, setCfg, start }} />
           : name === 'skills' ? <Skills {...{ cv, analysis }} total={total} next={() => go('results')} />
           : name === 'results' ? <Results {...{ options, analysis, matches, jobTotal: total, cfg, setCfg, sort, setSort, band, setBand, q, setQ, added, toggle }} retry={() => setTick(t => t + 1)} open={id => go('company', id)} />
           : <Company key={view.id} id={view.id} {...{ body, analysis, added, toggle }} back={() => go('results')} />}

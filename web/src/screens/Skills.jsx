@@ -29,7 +29,7 @@ export default function Skills({ cv, analysis, total, next }) {
 
         <div className="stack">
           <section className="card pad" aria-labelledby="h-have">
-            <SectionHead no="01" id="h-have" title="근거가 있는 역량" note="누르면 원문에 표시됩니다" />
+            <SectionHead id="h-have" title="근거가 있는 역량" note="누르면 원문에 표시됩니다" />
             {!skills.length && <p>이 직무에 맞는 역량을 이력서에서 찾지 못했습니다. 아래 비어 있는 역량부터 확인해 보세요.</p>}
             {GROUPS.map(([group, label]) => {
               const list = skills.filter(s => s.group === group)
@@ -65,7 +65,7 @@ export default function Skills({ cv, analysis, total, next }) {
           </section>
 
           <section className="card pad" aria-labelledby="h-miss">
-            <SectionHead no="02" id="h-miss" title="비어 있는 역량" note={`${missing.length}개`} />
+            <SectionHead id="h-miss" title="비어 있는 역량" note={`${missing.length}개`} />
             {!missing.length && <p>이 직무에서 요구하는 역량이 모두 이력서에 있습니다.</p>}
             <ul className="missing">
               {missing.map(m => (
@@ -79,7 +79,7 @@ export default function Skills({ cv, analysis, total, next }) {
           </section>
 
           <section className="card pad" aria-labelledby="h-exp">
-            <SectionHead no="03" id="h-exp" title="경험과 자격" />
+            <SectionHead id="h-exp" title="경험과 자격" />
             <dl className="facts">
               <div><dt>프로젝트</dt><dd>{experience.projects}개</dd></div>
               <div><dt>인턴</dt><dd>{experience.interns}회</dd></div>

@@ -22,7 +22,7 @@ export const BandTag = ({ band }) => <span className="band" data-band={band}>{ba
 export function SectionHead({ no, title, note, id }) {
   return (
     <div className="section-head">
-      <h2 id={id}><b>{no}</b>{title}</h2>
+      <h2 id={id}>{no && <b>{no}</b>}{title}</h2>
       {note && <span className="note">{note}</span>}
     </div>
   )

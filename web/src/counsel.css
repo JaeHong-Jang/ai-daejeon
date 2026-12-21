@@ -1,0 +1,50 @@
+/* 상담용 한 장. 색 변수는 style.css 것을 쓴다 */
+.counsel-tools{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.counsel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:44px 48px;display:grid;gap:36px}
+.counsel>*{min-width:0}
+.counsel header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 48px;padding-bottom:24px;border-bottom:2px solid var(--navy)}
+.counsel header p{margin-top:6px}
+.counsel dl{display:flex;gap:16px 36px}
+.counsel dt{font-size:14px;color:var(--muted);white-space:nowrap}
+.counsel dd{font-size:19px;font-weight:750;color:var(--ink);line-height:1.4}
+.counsel h2{margin-bottom:10px}
+.counsel h2 span{font-size:16px;font-weight:550;color:var(--muted);margin-left:4px}
+.counsel-cols{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.counsel li{padding:12px 0;border-top:1px solid var(--line);line-height:1.5}
+.counsel li b{font-weight:750;color:var(--ink)}
+.counsel q{display:table;quotes:none;margin-top:5px;padding:2px 8px;border-radius:5px;background:var(--blue-bg);color:var(--ink);font-size:14px;line-height:1.5}
+.counsel em{font-style:normal;font-size:14px;font-weight:650;border-radius:5px;padding:1px 7px;margin-left:4px;background:var(--yellow-bg);color:var(--yellow-ink)}
+.counsel li p{font-size:14px;line-height:1.5;margin-top:4px}
+.counsel table{width:100%;border-collapse:collapse}
+.counsel :is(th,td){padding:14px 20px 14px 0;text-align:left;vertical-align:middle;border-top:1px solid var(--line);font-size:16px}
+.counsel thead th{border-top:0;border-bottom:2px solid var(--navy);padding:0 20px 8px 0;font-size:14px;font-weight:550;color:var(--muted);white-space:nowrap}
+.counsel tbody th{font-weight:750;color:var(--ink)}
+.counsel tbody small{display:block;margin-top:2px}
+.counsel td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.counsel :is(th,td):last-child{width:210px;padding-right:0}
+.counsel td p{display:flex;align-items:center;gap:8px;font-weight:750;color:var(--ink);margin-bottom:6px}
+.counsel-memo{min-height:170px;border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.counsel-foot{font-size:14px;color:var(--muted)}
+@media screen and (max-width:860px){
+  .counsel{padding:26px 20px;gap:30px}
+  .counsel header{flex-direction:column;align-items:flex-start}
+  .counsel dl{flex-wrap:wrap}
+  .counsel-cols{grid-template-columns:1fr;gap:30px}
+  .counsel thead{display:none}
+  .counsel tbody tr{display:grid;grid-template-columns:auto auto 1fr;gap:4px 14px;padding:16px 0;border-top:1px solid var(--line)}
+  .counsel tbody :is(th,td){border:0;padding:0;width:auto}
+  .counsel tbody th,.counsel td:last-child{grid-column:1/-1}
+}
+@media print{
+  @page{size:A4;margin:11mm}
+  :root,body{background:#fff}
+  .top,.counsel-tools,footer{display:none!important}
+  main,main.wrap{width:auto;min-height:0;margin:0;padding:0}
+  .counsel{border:0;border-radius:0;padding:0;gap:18px;zoom:.74;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .counsel header{flex-direction:row;align-items:flex-end;padding-bottom:14px}
+  .counsel-cols{grid-template-columns:1fr 1fr;gap:36px}
+  .counsel li{padding:8px 0}
+  .counsel :is(th,td){padding-block:9px}
+  .counsel :is(li,tr){break-inside:avoid}
+  .counsel-memo{min-height:140px}
+}

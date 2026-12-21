@@ -86,7 +86,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
             <p className="board-label">{analysis.job.name} 모의지원</p>
             <p className="big" aria-live="polite" aria-atomic="true">
               {up > 0 && <><s>{before}칸</s><span className="arrow" aria-hidden>→</span><span className="sr">에서 </span></>}
-              <b key={cells} className={up > 0 ? 'pop' : ''}>{cells}</b>칸 <span className="dotted">· {band}</span>
+              <b key={cells} className={up > 0 ? 'pop' : ''}>{cells}</b>칸 <span className="dotted">{band}</span>
               {up > 0 && <em>+{up}칸</em>}
             </p>
             <Meter cells={cells} before={before} band={band} size="large" />
@@ -96,12 +96,12 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
 
           {gap && (
             <section className="card pad good" aria-labelledby="h-good">
-              <SectionHead no="02" id="h-good" title="강점" note={`${gap.strengths.length}개`} />
+              <SectionHead id="h-good" title="강점" note={`${gap.strengths.length}개`} />
               {gap.summary ? <p>{gap.summary}</p> : !gapError && <Writing>설명을 쓰는 중입니다</Writing>}
               {gap.strengths.map(s => (
                 <div className="strength" key={s.name}>
                   <h3><Check size={16} aria-hidden />{s.name}</h3>
-                  <blockquote>{s.quote}</blockquote>
+                  <blockquote className="proof">{s.quote}</blockquote>
                   {s.text && <p>{s.text}</p>}
                 </div>
               ))}
@@ -110,7 +110,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
         </div>
 
         <section className="card pad gaps" aria-labelledby="h-gap">
-          <SectionHead no="01" id="h-gap" title="보완할 점" note="채웠다면 몇 칸이 될까" />
+          <SectionHead id="h-gap" title="보완할 점" note="채웠다면 몇 칸이 될까" />
           {gapError && <Failed error={gapError} retry={retry} />}
           {!gap ? !gapError && <Loading>채우면 몇 칸 오르는지 계산하는 중입니다</Loading>
             : !gap.gaps.length ? <p>이 직무에서 요구하는 역량이 모두 이력서에 있습니다.</p>
@@ -139,7 +139,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
       <div className="split even">
         <div className="stack">
           <section className="card pad" aria-labelledby="h-cut">
-            <SectionHead no="03" id="h-cut" title="왜 이 칸인가" note="모의 기준선" />
+            <SectionHead id="h-cut" title="왜 이 칸인가" note="모의 기준선" />
             <div className="versus">
               <span className="track tall"><i style={{ width: `${cut.mine}%` }} /><em style={{ left: `${cut.line}%` }} /></span>
               <p><span>내 점수 <b>{cut.mine}</b></span><span>이 회사 기준선 <b>{cut.line}</b></span></p>
@@ -152,7 +152,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
           </section>
 
           <section className="card pad" aria-labelledby="h-pay">
-            <SectionHead no="04" id="h-pay" title="예상 신입 연봉" note={salary.low != null && <span className="tag est">추정</span>} />
+            <SectionHead id="h-pay" title="예상 신입 연봉" note={salary.low != null && <span className="tag est">추정</span>} />
             {salary.low == null ? <p className="pay note-only">{salary.note}</p> : (
               <>
                 <p className="pay"><b>{won(salary.low)}만~{won(salary.high)}만 원</b></p>
@@ -171,7 +171,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
 
         <div className="stack">
           <section className="card pad" aria-labelledby="h-sig">
-            <SectionHead no="05" id="h-sig" title="회사 신호" />
+            <SectionHead id="h-sig" title="회사 신호" />
             <dl className="facts">{co.signals.map(s => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
             {co.prefs.length > 0 && (
               <ul className="matched">{co.prefs.map(p => <li key={p.id} className={p.hit ? 'hit' : ''}><b>{p.label}</b><span>{p.why}</span></li>)}</ul>
@@ -179,7 +179,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
           </section>
 
           <section className="card pad" aria-labelledby="h-pass">
-            <SectionHead no="06" id="h-pass" title="합격자와 비교하면" />
+            <SectionHead id="h-pass" title="합격자와 비교하면" />
             <p className="sample-note">예시 표본 {passers.n}명 · 실제 합격자 아님</p>
             <div className="bars">
               {passers.bars.map(b => (
