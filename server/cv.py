@@ -1,0 +1,73 @@
+"""이력서를 줄 번호와 쪽 번호가 붙은 글로 바꾼다. 어디에도 저장하지 않는다."""
+import io
+import re
+
+import docx
+import pymupdf
+
+LIMIT = 5 * 1024 * 1024
+SAMPLES = {
+    "backend": ("sample_cv_backend.md", "컴퓨터공학과 4학년 (가상 인물)", "backend_web"),
+    "mechanical": ("sample_cv_mechanical.md", "기계공학과 4학년 (가상 인물)", "mechanical_robot"),
+}
+
+
+class CvError(ValueError):
+    pass
+
+
+def _pages(name, blob):
+    ext = name.lower().rsplit(".", 1)[-1]
+    if ext == "pdf":
+        try:
+            with pymupdf.open(stream=blob, filetype="pdf") as d:
+                return [p.get_text(sort=True) for p in d]
+        except Exception as e:
+            raise CvError("PDF를 열지 못했습니다. 암호가 걸려 있거나 파일이 깨졌을 수 있습니다.") from e
+    if ext == "docx":
+        try:
+            d = docx.Document(io.BytesIO(blob))
+        except Exception as e:
+            raise CvError("DOCX를 열지 못했습니다.") from e
+        cells = [" ".join(dict.fromkeys(c.text for c in r.cells)) for t in d.tables for r in t.rows]
+        return ["\n".join([p.text for p in d.paragraphs] + cells)]
+    if ext in ("md", "txt"):
+        for enc in ("utf-8-sig", "cp949"):
+            try:
+                return [blob.decode(enc)]
+            except UnicodeDecodeError:
+                continue
+        raise CvError("글자를 읽지 못했습니다. UTF-8로 저장해 다시 올려 주세요.")
+    raise CvError("PDF, DOCX, TXT, MD 파일만 읽을 수 있습니다.")
+
+
+def _lines(pages):
+    out, page = [], 0
+    for text in pages:
+        page += 1
+        for raw in text.splitlines():
+            t = raw.strip()
+            mark = re.fullmatch(r"\[(\d+)쪽\]", t)
+            if mark:
+                page = int(mark[1])
+                continue
+            if not t or t.startswith(">") or set(t) <= set("-=_*"):
+                continue
+            kind = "p"
+            head = re.match(r"(#{1,3})\s+(.*)", t)
+            item = re.match(r"[-*•·▪]\s*(.*)", t)
+            if head:
+                kind, t = f"h{len(head[1])}", head[2]
+            elif item:
+                kind, t = "li", item[1]
+            out.append({"n": len(out) + 1, "page": page, "text": t.replace("**", ""), "kind": kind})
+    return out
+
+
+def read(name, blob):
+    if len(blob) > LIMIT:
+        raise CvError("5MB보다 작은 파일만 읽을 수 있습니다.")
+    lines = _lines(_pages(name, blob))
+    if sum(len(x["text"]) for x in lines) < 30:
+        raise CvError("글자를 거의 찾지 못했습니다. 그림으로 된 PDF라면 글을 붙여 넣어 주세요.")
+    return lines[:600]

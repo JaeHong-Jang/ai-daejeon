@@ -1,0 +1,92 @@
+"""부족한 이유. 무엇을 채우면 몇 칸 오르는지는 코드가 계산하고, AI는 문장만 다듬는다."""
+import json
+import logging
+import re
+
+from langchain_core.prompts import ChatPromptTemplate
+from pydantic import BaseModel, Field
+
+from .data import CERTS, JOBS, requirements
+from .extract import ai_ready, claude
+from .match import band, cells, cut, score
+
+log = logging.getLogger("uvicorn.error")
+
+
+class Line(BaseModel):
+    name: str
+    text: str = Field(description="한 문장, 60자 이내")
+
+
+class Words(BaseModel):
+    summary: str = Field(description="두 문장. 지금 위치와 가장 먼저 채울 것")
+    strengths: list[Line]
+    gaps: list[Line] = Field(description="각 역량을 채우는 구체적인 다음 행동 하나")
+
+
+PROMPT = ChatPromptTemplate.from_messages([
+    ("system", """대학생의 모의지원 결과를 쉬운 존댓말로 설명합니다.
+- 주어진 결과에 있는 숫자와 사실만 씁니다. 숫자를 새로 만들지 않습니다.
+- 합격이나 불합격을 약속하지 않습니다. 회사가 무엇을 원한다고 단정하지 않습니다.
+- 다음 행동은 재학생이 몇 주 안에 시작할 수 있는 일 하나로 씁니다. 특정 강의나 기관 이름은 쓰지 않습니다."""),
+    ("human", "{facts}"),
+])
+
+
+def _action(name, group):
+    if name in CERTS:
+        return f"{name} 시험 일정을 확인하고 응시 계획을 이력서에 적을 수 있게 준비하세요."
+    return f"작은 프로젝트에 {name}을(를) 직접 써 보고, 무엇을 했는지 한 줄로 이력서에 적으세요."
+
+
+def _numbers(text):
+    return set(re.findall(r"\d+(?:\.\d+)?", text.replace(",", "")))
+
+
+def report(c, job_id, have, exp, added, evidence):
+    line, _ = cut(job_id, c)
+    now = score(job_id, [*have, *added], exp)
+    n = cells(now["total"], line, now["gate"])
+    reqs = requirements(JOBS[job_id])
+    owned = {*have, *added}
+    gaps = []
+    for r in reqs:
+        if r["name"] in owned:
+            continue
+        after = score(job_id, [*owned, r["name"]], exp)
+        m = cells(after["total"], line, after["gate"])
+        gaps.append({**{k: r[k] for k in ("name", "group", "requirement", "source_url")}, "gain": m - n, "to_cells": m,
+                     "to_band": band(m), "action": _action(r["name"], r["group"]), "_up": after["total"] - now["total"]})
+    gaps.sort(key=lambda g: -g["_up"])
+    gaps = [{k: v for k, v in g.items() if k != "_up"} for g in gaps[:3]]
+    strong = sorted((r for r in reqs if r["name"] in have), key=lambda r: (r["group"] != "required", -r["weight"]))[:3]
+    strengths = [{"name": r["name"], "quote": evidence.get(r["name"], ""), "text": f"{'필수' if r['group'] == 'required' else '우대'} 역량이고 이력서에서 근거를 찾았습니다."} for r in strong]
+    need = [r for r in reqs if r["group"] == "required"]
+    held = sum(r["name"] in owned for r in need)
+    summary = f"필수 역량 {len(need)}개 중 {held}개가 확인되어 지금은 {n}칸({band(n)})입니다."
+    if gaps:
+        summary += f" 먼저 채울 것은 {gaps[0]['name']}입니다."
+    out = {"mode": "rule", "cells": n, "band": band(n), "summary": summary, "strengths": strengths, "gaps": gaps}
+    return _polish(out, c, job_id) if ai_ready() else out
+
+
+def _polish(out, c, job_id):
+    facts = json.dumps({
+        "직무": JOBS[job_id]["이름"], "회사": c["name"], "지금": f"{out['cells']}칸 {out['band']}", "요약": out["summary"],
+        "강점": [{"역량": s["name"], "이력서 문장": s["quote"]} for s in out["strengths"]],
+        "보완": [{"역량": g["name"], "공개 공고의 요건": g["requirement"], "채우면": f"{g['to_cells']}칸 {g['to_band']}"} for g in out["gaps"]],
+    }, ensure_ascii=False)
+    try:
+        w = (PROMPT | claude(effort="low", max_tokens=3000, timeout=25).with_structured_output(Words, method="json_schema")).invoke({"facts": facts})
+    except Exception as e:
+        log.warning("AI 설명 실패, 정해 둔 문장을 씁니다: %s", type(e).__name__)
+        return out
+    ok = lambda t: bool(t.strip()) and _numbers(t) <= _numbers(facts)  # 없던 숫자가 나오면 쓰지 않는다
+    if ok(w.summary):
+        out["summary"] = w.summary
+    for items, lines, key in ((out["strengths"], w.strengths, "text"), (out["gaps"], w.gaps, "action")):
+        said = {x.name: x.text for x in lines}
+        for it in items:
+            if ok(said.get(it["name"], "")):
+                it[key] = said[it["name"]]
+    return {**out, "mode": "ai"}
