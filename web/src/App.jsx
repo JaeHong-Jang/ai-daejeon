@@ -6,13 +6,16 @@ import Working from './screens/Working.jsx'
 import Skills from './screens/Skills.jsx'
 import Results from './screens/Results.jsx'
 import Company from './screens/Company.jsx'
+import Counsel from './screens/Counsel.jsx'
+
+const wants = ({ prefs, gus, min_salary, must }) => ({ prefs, gus, min_salary, must })
 
 export default function App() {
   const [options, setOptions] = useState(null)
   const [health, setHealth] = useState(null)
   const [bootError, setBootError] = useState('')
   const [view, setView] = useState({ name: 'upload' })
-  const [cfg, setCfg] = useState({ job_id: '', prefs: [], gu: '유성구' })
+  const [cfg, setCfg] = useState({ job_id: '', prefs: [], gus: [], min_salary: 0, must: false })
   const [work, setWork] = useState(null) // { step, cv, analysis, total, error, retry }
   const [cv, setCv] = useState(null)
   const [analysis, setAnalysis] = useState(null)
@@ -50,7 +53,7 @@ export default function App() {
 
   const body = analysis && {
     job_id: analysis.job.id, have: analysis.skills.map(s => s.name), experience: analysis.experience,
-    prefs: cfg.prefs, gu: cfg.gu, added, sort, q, ...(band && { band }),
+    ...wants(cfg), added, sort, q, ...(band && { band }),
   }
   const key = JSON.stringify(body)
 
@@ -80,12 +83,12 @@ export default function App() {
       live({ step: 3, analysis: found })
       const first = await api('matches', {
         job_id: found.job.id, have: found.skills.map(s => s.name), experience: found.experience,
-        prefs: cfg.prefs, gu: cfg.gu, added: [], sort: 'prefs', q: '',
+        ...wants(cfg), added: [], sort: 'prefs', q: '',
       })
-      live({ step: 4, total: first.total })
+      live({ step: 4, total: first.pool })
       await new Promise(r => setTimeout(r, 700)) // 마지막 단계의 결과를 읽을 틈
       if (id !== run.current) return
-      setCv(read); setAnalysis(found); setTotal(first.total); setAdded([]); setSort('prefs'); setBand(''); setQ('')
+      setCv(read); setAnalysis(found); setTotal(first.pool); setAdded([]); setSort('prefs'); setBand(''); setQ('')
       setMatches({ data: first, error: '', busy: false })
       setWork(null)
       go('skills')
@@ -110,7 +113,7 @@ export default function App() {
           {!work && analysis && (
             <nav aria-label="화면">
               {tabs.map(([id, label], i) => (
-                <button key={id} aria-current={name === id || (id === 'results' && name === 'company') ? 'page' : undefined} onClick={() => name !== id && go(id)}>
+                <button key={id} aria-current={name === id || (id === 'results' && ['company', 'counsel'].includes(name)) ? 'page' : undefined} onClick={() => name !== id && go(id)}>
                   <small aria-hidden>{i + 1}</small>{label}
                 </button>
               ))}
@@ -124,7 +127,8 @@ export default function App() {
           : work ? <Working work={work} cancel={() => { run.current++; setWork(null) }} />
           : name === 'upload' ? <Upload {...{ options, cfg, setCfg, start }} />
           : name === 'skills' ? <Skills {...{ cv, analysis }} total={total} next={() => go('results')} />
-          : name === 'results' ? <Results {...{ options, analysis, matches, jobTotal: total, cfg, setCfg, sort, setSort, band, setBand, q, setQ, added, toggle }} retry={() => setTick(t => t + 1)} open={id => go('company', id)} />
+          : name === 'counsel' ? <Counsel {...{ cv, analysis }} companies={matches.data?.companies.slice(0, 5) ?? []} back={() => go('results')} />
+          : name === 'results' ? <Results {...{ options, analysis, matches, jobTotal: total, cfg, setCfg, sort, setSort, band, setBand, q, setQ, added, toggle }} retry={() => setTick(t => t + 1)} open={id => go('company', id)} print={() => go('counsel')} />
           : <Company key={view.id} id={view.id} {...{ body, analysis, added, toggle }} back={() => go('results')} />}
       </main>
       <footer>

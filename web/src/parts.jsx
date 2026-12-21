@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { CircleAlert, ExternalLink, LoaderCircle, MapPin, Moon, ShieldCheck, Smile, TrendingUp, Wallet } from 'lucide-react'
+import { CircleAlert, ExternalLink, LoaderCircle, Moon, ShieldCheck, Smile, TrendingUp, Wallet } from 'lucide-react'
 
 export const won = n => n.toLocaleString('ko-KR')
 export const tidy = name => name.normalize('NFKC') // 원자료의 （주）, ㈜를 (주)로
 export const BANDS = ['안정', '적정', '소신', '도전']
-const PREF_ICON = { balance: Moon, mood: Smile, salary: Wallet, growth: TrendingUp, stable: ShieldCheck, near: MapPin }
+const PREF_ICON = { balance: Moon, mood: Smile, salary: Wallet, growth: TrendingUp, stable: ShieldCheck }
 
 // before 다음 칸부터 cells까지는 "채웠다면"으로 오른 칸이라 다른 색으로 칠한다.
 export function Meter({ cells, before = cells, band, size = '' }) {
@@ -43,29 +43,43 @@ export const SourceLink = ({ url, children = '요건 원문' }) => url
   ? <a className="link" href={url} target="_blank" rel="noreferrer">{children}<ExternalLink size={13} aria-hidden /><span className="sr">(새 창)</span></a>
   : <span className="muted">원문 확인 필요</span>
 
+const PAY = [0, 2600, 2800, 3000, 3200, 3500, 4000]
+
 export function PrefPicker({ options, cfg, setCfg }) {
-  const { prefs, gu } = cfg
-  const toggle = id => setCfg({ ...cfg, prefs: prefs.includes(id) ? prefs.filter(p => p !== id) : [...prefs, id] })
+  const { prefs, gus, min_salary, must } = cfg
+  const flip = (key, v) => setCfg({ ...cfg, [key]: cfg[key].includes(v) ? cfg[key].filter(x => x !== v) : [...cfg[key], v] })
+  const pays = PAY.includes(min_salary) ? PAY : [...PAY, min_salary].sort((a, b) => a - b)
   return (
     <div className="prefs">
-      <div className="chips" role="group" aria-label="원하는 회사 조건, 3개까지">
-        {options.prefs.map(({ id, label }) => {
-          const Icon = PREF_ICON[id] ?? ShieldCheck
-          const on = prefs.includes(id)
-          return (
-            <button key={id} type="button" className="chip-btn" aria-pressed={on} disabled={!on && prefs.length >= 3} onClick={() => toggle(id)}>
-              <Icon size={15} aria-hidden />{label}
-            </button>
-          )
-        })}
+      <div>
+        <h3>위치</h3>
+        <div className="chips" role="group" aria-label="회사 위치">
+          <button type="button" className="chip-btn" aria-pressed={!gus.length} onClick={() => setCfg({ ...cfg, gus: [] })}>대전 전체</button>
+          {options.gus.map(g => <button key={g} type="button" className="chip-btn" aria-pressed={gus.includes(g)} onClick={() => flip('gus', g)}>{g}</button>)}
+        </div>
       </div>
-      {prefs.includes('near') && (
-        <label className="gu">어느 구에서 다니나요?
-          <select value={gu} onChange={e => setCfg({ ...cfg, gu: e.target.value })}>
-            {options.gus.map(g => <option key={g}>{g}</option>)}
-          </select>
-        </label>
-      )}
+      <label className="field pay-pick">희망 연봉
+        <select value={min_salary} onChange={e => setCfg({ ...cfg, min_salary: +e.target.value })}>
+          {pays.map(v => <option key={v} value={v}>{v ? `${won(v)}만 원 이상` : '상관없음'}</option>)}
+        </select>
+      </label>
+      <div>
+        <h3>회사 조건 <small>{prefs.length} / 3</small></h3>
+        <div className="chips" role="group" aria-label="원하는 회사 조건, 3개까지">
+          {options.prefs.filter(p => p.id !== 'near').map(({ id, label }) => {
+            const Icon = PREF_ICON[id] ?? ShieldCheck
+            const on = prefs.includes(id)
+            return (
+              <button key={id} type="button" className="chip-btn" aria-pressed={on} disabled={!on && prefs.length >= 3} onClick={() => flip('prefs', id)}>
+                <Icon size={15} aria-hidden />{label}
+              </button>
+            )
+          })}
+        </div>
+        {prefs.length > 0 && (
+          <label className="must"><input type="checkbox" checked={must} onChange={e => setCfg({ ...cfg, must: e.target.checked })} />고른 조건을 모두 갖춘 회사만</label>
+        )}
+      </div>
     </div>
   )
 }

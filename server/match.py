@@ -2,7 +2,7 @@
 from . import salary
 from .data import JOBS, POOL, SORTED, rank, requirements
 
-PREFS = {"balance": "칼퇴·워라밸", "mood": "분위기", "salary": "연봉", "growth": "성장 중", "stable": "안정", "near": "집 가까움"}
+PREFS = {"balance": "칼퇴·워라밸", "mood": "분위기", "salary": "연봉 상위권", "growth": "성장 중", "stable": "안정", "near": "집 가까움"}
 
 
 def score(job_id, have, exp):
@@ -85,12 +85,71 @@ SORTS = {
 }
 
 
-def matches(job_id, have, exp, prefs, gu, added, sort, q, only=""):
+GOOD = ("안정", "적정")
+FEW = 5  # 맞는 회사가 이보다 적으면 무엇을 풀면 되는지 함께 알려 준다
+
+
+def misses(x, gus, min_salary, must):
+    """이 회사가 못 맞춘 조건."""
+    out = []
+    if gus and x["gu"] not in gus:
+        out.append(f"{x['gu']}에 있음")
+    if min_salary and x["reach"] < min_salary:
+        out.append(f"연봉 {x['reach']:,}만 원까지" if x["reach"] else "연봉 확인 안 됨")
+    if must:
+        out += [f"{h['label']} 확인 안 됨" for h in x["prefs"] if not h["hit"]]
+    return out
+
+
+def relax(pool, prefs, gus, min_salary, must):
+    """조건을 하나씩 풀었을 때 몇 곳이 되는지. 많이 늘어나는 순."""
+    count = lambda *f: sum(not misses(x, *f) for x in pool)
+    out = []
+    if gus:
+        out.append({"label": "대전 전체로 넓히기", "patch": {"gus": []}, "count": count([], min_salary, must)})
+    if min_salary:
+        rest = sorted((x["reach"] for x in pool if not misses(x, gus, 0, must)), reverse=True)
+        lower = rest[min(FEW, len(rest)) - 1] // 100 * 100 if rest else 0
+        if 0 < lower < min_salary:
+            out.append({"label": f"희망 연봉을 {lower:,}만 원으로 낮추기", "patch": {"min_salary": lower}, "count": count(gus, lower, must)})
+    if must and prefs:
+        out.append({"label": "조건은 정렬에만 쓰기", "patch": {"must": False}, "count": count(gus, min_salary, False)})
+    out = sorted((r for r in out if r["count"]), key=lambda r: -r["count"])
+    return out or [{"label": "조건 모두 풀기", "patch": {"gus": [], "min_salary": 0, "must": False}, "count": len(pool)}]
+
+
+def boost(job_id, have, exp, added, pool):
+    """하나만 더 채웠을 때 안정·적정 회사가 가장 많이 늘어나는 역량. 늘지 않으면 내 점수가 가장 많이 오르는 역량."""
+    lines = [cut(job_id, c)[0] for c in pool]
+
+    def good(names):
+        s = score(job_id, names, exp)
+        return sum(band(cells(s["total"], line, s["gate"])) in GOOD for line in lines), s["total"]
+    now = [*have, *added]
+    gains = [(*good([*now, r["name"]]), r["name"]) for r in requirements(JOBS[job_id]) if r["name"] not in now]
+    if not gains:
+        return None
+    to, _, name = max(gains)
+    return {"name": name, "from": good(now)[0], "to": to}
+
+
+def matches(job_id, have, exp, prefs, gu, added, sort, q, only="", gus=(), min_salary=0, must=False):
     before, after = score(job_id, have, exp), score(job_id, [*have, *added], exp)
-    found = [card(c, job_id, before, after, prefs, gu) for c in POOL[job_id] if q.strip().lower() in c["name"].lower()]
-    found.sort(key=SORTS[sort])
+    named = [c for c in POOL[job_id] if q.strip().lower() in c["name"].lower()]
+    pool = [{**card(c, job_id, before, after, prefs, gu), "reach": salary.reach(c)} for c in named]
+    pool.sort(key=SORTS[sort])
+    found = [x for x in pool if not misses(x, gus, min_salary, must)]
     bands = {b: 0 for b in ("안정", "적정", "소신", "도전")}
     for x in found:
         bands[x["band"]] += 1
     shown = [x for x in found if x["band"] == only] if only else found
-    return {"score": after, "total": len(found), "bands": bands, "companies": shown[:60]}
+    short = len(found) < FEW and len(found) < len(pool)
+    near = []
+    if short:  # 조건에 가장 가까운 회사: 못 맞춘 조건이 적은 순
+        near = [{**x, "missed": misses(x, gus, min_salary, must)} for x in pool if x not in found]
+        near = sorted(near, key=lambda x: len(x["missed"]))[:5]
+    return {
+        "score": after, "pool": len(POOL[job_id]), "total": len(found), "bands": bands, "companies": shown[:60],
+        "relax": relax(pool, prefs, gus, min_salary, must) if short else [], "near": near,
+        "boost": boost(job_id, have, exp, added, named),
+    }

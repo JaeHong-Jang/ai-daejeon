@@ -43,6 +43,9 @@ class Ask(BaseModel):
     experience: Experience = Experience()
     prefs: list[Literal["balance", "mood", "salary", "growth", "stable", "near"]] = Field([], max_length=3)
     gu: str = ""
+    gus: list[str] = Field([], max_length=5)
+    min_salary: int = Field(0, ge=0, le=20000)
+    must: bool = False
     added: list[str] = []
     sort: Literal["cells", "salary", "prefs", "growth"] = "cells"
     q: str = Field("", max_length=50)
@@ -122,7 +125,7 @@ def analyze(a: Analyze):
 @app.post("/api/matches")
 def matches(a: Ask):
     job_of(a.job_id)
-    return match.matches(a.job_id, a.have, a.experience.model_dump(), a.prefs, a.gu, a.added, a.sort, a.q, a.band)
+    return match.matches(a.job_id, a.have, a.experience.model_dump(), a.prefs, a.gu, a.added, a.sort, a.q, a.band, a.gus, a.min_salary, a.must)
 
 
 @app.post("/api/company")

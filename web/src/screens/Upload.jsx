@@ -8,7 +8,7 @@ const TYPES = ['pdf', 'docx', 'txt', 'md']
 // 첫 화면의 승차권은 예시 이력서로 서버가 계산한 값을 그대로 보여 준다.
 const DEMO = {
   job_id: 'backend_web', have: ['프로그래밍 언어', '백엔드 프레임워크', 'REST API', 'Git', '프론트엔드 개발', '정보처리기사'],
-  experience: { projects: 2, interns: 1, certs: ['정보처리기사'], awards: 1 }, prefs: [], gu: '', sort: 'cells', q: '플랜아이',
+  experience: { projects: 2, interns: 1, certs: ['정보처리기사'], awards: 1 }, prefs: [], sort: 'cells', q: '플랜아이',
 }
 
 function DemoTicket() {
@@ -167,7 +167,7 @@ export default function Upload({ options, cfg, setCfg, start }) {
               {options.jobs.map(j => <option key={j.id} value={j.id}>{j.name}</option>)}
             </select>
           </label>
-          <SectionHead no="03" title="원하는 회사 조건" note={`${cfg.prefs.length} / 3`} />
+          <SectionHead no="03" title="원하는 회사" />
           <PrefPicker {...{ options, cfg, setCfg }} />
         </section>
         <div className="submit">
@@ -179,8 +179,13 @@ export default function Upload({ options, cfg, setCfg, start }) {
     </form>
 
     <section className="wrap why" aria-labelledby="h-why">
+      <div className="scene">
+      <img src="/platform.webp" alt="" width="1600" height="900" />
+      <div>
       <h2 id="h-why">이번 역은 ‘쉬었음’,<br />다음 역은 대전입니다</h2>
       <p className="why-text">구직을 쉬던 청년은 해 온 일이 어느 회사에 쓰이는지 알기 어렵고, 일자리를 찾아 주는 상담사는 서류에 시간을 뺏깁니다. 이력서 한 장을 넣으면 지금 맞는 대전 회사와 다음에 채울 역량이 한 화면에 나옵니다.</p>
+      </div>
+      </div>
       <ul className="why-nums">
         <li><b>35만 6천<small>명</small></b><span>‘쉬었음’이라고 답한 15~29세</span><small>국가데이터처 2026년 11월 고용동향</small></li>
         <li><b>48.1<small>%</small></b><span>취업 희망 1순위가 대전인 대학생</span><small>HRD4U 2022년, 대전 7개 대학 873명</small></li>

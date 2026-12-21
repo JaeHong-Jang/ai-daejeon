@@ -22,6 +22,14 @@ def estimate(c):
     return {"low": round(low / 10) * 10, "high": round(high / 10) * 10, "avg": c["avg"], "capped": False, "note": ""}
 
 
+def reach(c):
+    """희망 연봉과 비교할 값. 공시 초임이나 추정 범위의 위쪽이고, 추정하지 않는 회사는 0이다."""
+    if c["official"]:
+        return c["official"]["pay"]
+    s = estimate(c)
+    return s["high"] or (c["avg"] if s["capped"] else 0)
+
+
 def basis(c):
     t = tier(c)
     base, label = BASE[t]

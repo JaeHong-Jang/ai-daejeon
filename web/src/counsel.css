@@ -46,5 +46,5 @@
   .counsel li{padding:8px 0}
   .counsel :is(th,td){padding-block:9px}
   .counsel :is(li,tr){break-inside:avoid}
-  .counsel-memo{min-height:140px}
+  .counsel-memo{min-height:210px}
 }
