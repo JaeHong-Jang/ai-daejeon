@@ -3,7 +3,7 @@
 서버는 이력서를 저장하지 않는다. 화면이 분석 결과(`have`, `experience`)를 들고 있다가 매번 보낸다. 오류는 `{"detail": "사람이 읽을 문장"}`과 4xx.
 
 ## GET /api/health
-`{"ok":true,"companies":2921,"base_month":"2026-10","ai":true,"model":"claude-sonnet-5-5"}`
+`{"ok":true,"companies":3307,"base_month":"2026-10","ai":true,"model":"claude-sonnet-5-5"}`
 
 ## GET /api/options
 ```json
@@ -43,7 +43,7 @@
    "badges":["코스닥 상장","가족친화인증"],
    "prefs":[{"id":"growth","label":"성장 중","hit":true,"why":"10월에 4명 늘었습니다"}],"prefs_hit":1}]}
 ```
-금액은 만 원/년. low/high가 null이면 범위 대신 `note`를 보여 준다(상한에 닿은 회사, 시간제가 많은 회사). `cells_before`는 `added` 없이 계산한 칸(없으면 cells와 같음). `gate:true`는 필수 역량이 절반 미만이라 최대 4칸이라는 뜻. 회사는 최대 60개.
+금액은 만 원/년. low/high가 null이면 범위 대신 `note`를 보여 준다(초임을 공시한 공공기관, 상한에 닿은 회사, 시간제가 많은 회사). `cells_before`는 `added` 없이 계산한 칸(없으면 cells와 같음). `gate:true`는 필수 역량이 절반 미만이라 최대 4칸이라는 뜻. 회사는 최대 60개.
 구간: 8~10 안정, 6~7 적정, 4~5 소신, 1~3 도전.
 
 ## POST /api/company  요청: matches와 같은 몸통 + `"id":15`

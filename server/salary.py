@@ -12,6 +12,8 @@ def _tier(c):
 
 
 def estimate(c):
+    if c["official"]:  # 공시된 초임이 있으면 추정하지 않는다
+        return {"low": None, "high": None, "avg": c["avg"], "capped": False, "note": f"신입 초임 {c['official']['pay']:,}만 원 (2025년 공시)"}
     if c["capped"]:  # 월 659만 원 상한에 눌린 값이라 범위를 만들지 않는다
         return {"low": None, "high": None, "avg": c["avg"], "capped": True, "note": "상한 도달 · 이보다 높을 수 있음"}
     if c["avg"] < MIN_WAGE:  # 전체 평균이 최저임금보다 낮으면 시간제가 섞인 회사다
@@ -27,10 +29,12 @@ def estimate(c):
 def basis(c):
     t = _tier(c)
     base, label = BASE[t]
-    if c["capped"]:
+    if c["official"]:
+        text = f"이 기관이 알리오에 공시한 2025년 신입 초임 {c['official']['pay']:,}만 원입니다. 추정한 값이 아닙니다."
+    elif c["capped"]:
         text = f"이 회사의 평균은 {c['avg']:,}만 원 이상으로 추정됩니다. 국민연금 상한(월 659만 원)에 닿아 실제는 더 높을 수 있습니다."
     elif c["avg"] < MIN_WAGE:
         text = f"회사 전체 평균 추정 {c['avg']:,}만 원이 최저임금(연 {MIN_WAGE:,}만 원)보다 낮습니다. 시간제 직원이 섞여 있어 신입 연봉을 추정하지 않습니다."
     else:
         text = f"회사 전체 평균 추정 {c['avg']:,}만 원을 대전 같은 규모 회사 평균 {SAME_SIZE_AVG[t]:,.0f}만 원과 비교해, 신입 평균 {base:,}만 원에 반영했습니다. 최저임금보다 낮게는 표시하지 않습니다."
-    return {"text": text, "formula": FORMULA, "baseline": base, "baseline_label": f"{label} 신입 평균(2023년 전국, 경총)"}
+    return {"text": text, "formula": "공시된 값을 그대로 보여 줍니다" if c["official"] else FORMULA, "baseline": base, "baseline_label": f"{label} 신입 평균(2023년 전국, 경총)"}

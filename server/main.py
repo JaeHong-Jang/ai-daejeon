@@ -22,6 +22,8 @@ SOURCES = [
     {"label": "KRX KIND 상장법인목록", "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"},
 ]
 
+ALIO = {"label": "알리오 신규채용·신입 초임 공시", "url": "https://www.alio.go.kr/statistics/statisticsDownload.do"}
+
 
 class Line(BaseModel):
     n: int
@@ -139,17 +141,20 @@ def company(a: AskOne):
     one.pop("_gap")
     people, owned = PASSERS[a.job_id], {*a.have, *a.added}
     bars = [{"name": r["name"], "rate": round(sum(r["name"] in p["have"] for p in people) / len(people), 2), "mine": r["name"] in owned} for r in requirements(JOBS[a.job_id])]
+    signals = [
+        {"label": "2026년 10월 입사", "value": f"{c['hires']}명"}, {"label": "2026년 10월 퇴사", "value": f"{c['leaves']}명"},
+        {"label": "직원 수", "value": f"{c['members']:,}명"}, {"label": "업력", "value": f"{c['years']:.0f}년"},
+    ]
+    if c["official"]:
+        signals.append({"label": "2025년 정규직 채용", "value": f"{c['official']['hires']}명 (기관 전체)"})
     return {
         **one,
         "cut": {"line": line, "mine": after["total"], "factors": factors},
         "salary_basis": salary.basis(c),
-        "signals": [
-            {"label": "2026년 10월 입사", "value": f"{c['hires']}명"}, {"label": "2026년 10월 퇴사", "value": f"{c['leaves']}명"},
-            {"label": "직원 수", "value": f"{c['members']:,}명"}, {"label": "업력", "value": f"{c['years']:.0f}년"},
-        ],
+        "signals": signals,
         "passers": {"sample": True, "n": len(people), "group": f"{JOBS[a.job_id]['이름']} 예시 표본", "bars": bars},
         "search_url": "https://search.naver.com/search.naver?query=" + quote_plus(f"{c['plain']} 채용"),
-        "sources": SOURCES,
+        "sources": SOURCES + [ALIO] if c["official"] else SOURCES,
     }
 
 

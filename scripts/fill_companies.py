@@ -241,7 +241,7 @@ for name, src in in_daejeon.items():
     found_public = public_type.get(name, "")
     code = listed.get(name) or listed.get(re.sub("^엘지", "LG", re.sub("^에스케이", "SK", name)), "")
     away.append({**dict.fromkeys(companies[0], ""), "회사명(원문)": f"{x[1].strip()} [전국 인원]", "회사명(정규화)": name, "업종코드": x[13], "업종명": hit[0] if hit else "", "업종대분류": hit[1] if hit else "미분류",
-                 "업종확인필요": "" if hit else "Y", "시군구": next((g for _, g in src if g), "대덕특구"), "가입자수": n, "신규취득": new, "상실": lost, "순증": new - lost, "월고지금액": x[19],
+                 "업종확인필요": "" if hit else "Y", "시군구": next((g for _, g in sorted(src) if g), "대덕특구"), "가입자수": n, "신규취득": new, "상실": lost, "순증": new - lost, "월고지금액": x[19],
                  "추정월보수(1인)": round(month), "추정연봉(만원)": round(month * 12 / 10000), "연봉추정메모": f"대전 인원은 알 수 없음. 본사 신고({' '.join(x[5].split()[:2])}) 전국 기준. 대전 사업장 근거: {' / '.join(sorted({s for s, _ in src}))}",
                  "국민연금적용일자": x[15], "업력(년)": round(((2026 - int(x[15][:4])) * 12 + 10 - int(x[15][5:7])) / 12, 1), "규모구간": "300+" if n >= 300 else "50-299", "사업자번호앞6자리": x[2],
                  "상장(시장:종목코드)": code, "상장(시장:종목코드)_매칭방법": "정규화명 완전일치" if code else "",

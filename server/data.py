@@ -29,6 +29,10 @@ CATEGORY = {"공공·단체": "공공", "전문서비스": "서비스", "도소�
 SIZES = [(300, "300명 이상"), (100, "100~299명"), (50, "50~99명"), (30, "30~49명"), (10, "10~29명")]
 
 
+# 알리오에 공시된 공공기관의 2025년 정규직 채용 인원과 신입 초임(기관 전체 기준)
+OFFICIAL = {r["회사명(원문)"]: {"hires": int(r["정규직_2025"]), "pay": int(r["신입초임만원_2025"])} for r in _rows("public_hires.csv") if r["신입초임만원_2025"] not in ("", "0")}
+
+
 def _company(i, r):
     n, monthly = int(r["가입자수"]), int(float(r["추정월보수(1인)"]))
     public = r["공공기관·출연연"]
@@ -56,6 +60,7 @@ def _company(i, r):
         "avg": int(r["추정연봉(만원)"]), "capped": monthly >= 6_300_000,
         "years": float(r["업력(년)"] or 0), "listed": bool(listed), "public": bool(public),
         "family": bool(r["가족친화인증"]), "youth": bool(r["청년일자리강소기업"]), "badges": badges,
+        "official": OFFICIAL.get(r["회사명(원문)"]),
     }
 
 
