@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, Search, X } from 'lucide-react'
-import { BANDS, CompanyRow, Failed, Loading, PrefPicker } from '../parts.jsx'
+import { BANDS, CompanyTable, Failed, Loading, PrefPicker } from '../parts.jsx'
 
 const SORTS = [['prefs', '조건 맞는 순'], ['cells', '칸 높은 순'], ['salary', '연봉 높은 순'], ['growth', '인원 늘어난 순']]
 export default function Results({ options, matches, cfg, setCfg, sort, setSort, band, setBand, q, setQ, added, toggle, retry, open }) {
@@ -8,6 +8,7 @@ export default function Results({ options, matches, cfg, setCfg, sort, setSort, 
   const { data, error, busy } = matches
   if (!data) return error ? <Failed error={error} retry={retry} /> : <Loading>대전 회사를 맞추는 중입니다</Loading>
   const { bands, total, companies, relax, near } = data
+  const score = data.score.total
   const count = q ? companies.length : band ? bands[band] : total
   const shown = more ? companies : companies.slice(0, 20)
 
@@ -27,7 +28,7 @@ export default function Results({ options, matches, cfg, setCfg, sort, setSort, 
           <div className="band-legend" role="group" aria-label="구간만 보기">
             <button aria-pressed={!band} onClick={() => setBand('')}>전체<b>{total}</b></button>
             {BANDS.map(b => (
-              <button key={b} data-band={b} aria-pressed={band === b} disabled={!bands[b] && band !== b} onClick={() => setBand(band === b ? '' : b)}><i aria-hidden />{b}<b>{bands[b] ?? 0}</b></button>
+              <button key={b} data-band={b} aria-pressed={band === b} disabled={!bands[b] && band !== b} onClick={() => setBand(band === b ? '' : b)}>{b}<b>{bands[b] ?? 0}</b></button>
             ))}
           </div>
           <div className="seg" role="group" aria-label="정렬">
@@ -37,7 +38,7 @@ export default function Results({ options, matches, cfg, setCfg, sort, setSort, 
         {error && <Failed error={error} retry={retry} />}
         {relax.length > 0 && (
           <div className="no-match" role="status">
-            <h3>{total ? `조건에 맞는 회사가 ${total}곳뿐입니다` : '조건에 모두 맞는 회사가 없습니다'}</h3>
+            <h2>{total ? `조건에 맞는 회사가 ${total}곳뿐입니다` : '조건에 모두 맞는 회사가 없습니다'}</h2>
             <p>이렇게 바꾸면 더 볼 수 있습니다.</p>
             <div className="chips">
               {relax.map(w => <button key={w.label} className="chip-btn" onClick={() => setCfg({ ...cfg, ...w.patch })}>{w.label}<b>{w.count}곳</b><ArrowRight size={15} aria-hidden /></button>)}
@@ -45,11 +46,11 @@ export default function Results({ options, matches, cfg, setCfg, sort, setSort, 
           </div>
         )}
         {!companies.length && !relax.length && <p className="empty">{q ? `‘${q}’에 맞는 회사가 없습니다. 이름을 줄여서 다시 찾아보세요.` : '이 구간에는 맞는 회사가 없습니다.'}</p>}
-        {companies.length > 0 && <ul className={`companies ${busy ? 'busy' : ''}`} aria-busy={busy}>{shown.map(c => <CompanyRow key={c.id} c={c} open={open} />)}</ul>}
+        {companies.length > 0 && <div className={`card ${busy ? 'busy' : ''}`} aria-busy={busy}><CompanyTable list={shown} open={open} score={score} /></div>}
         {near.length > 0 && (
           <>
-            <h3 className="near-title">조건에 가장 가까운 회사</h3>
-            <ul className="companies">{near.map(c => <CompanyRow key={c.id} c={c} open={open} />)}</ul>
+            <h2 className="near-title">조건에 가장 가까운 회사</h2>
+            <div className="card"><CompanyTable list={near} open={open} score={score} /></div>
           </>
         )}
         {shown.length < companies.length && <button className="outline more" onClick={() => setMore(true)}>{companies.length - shown.length}곳 더 보기</button>}

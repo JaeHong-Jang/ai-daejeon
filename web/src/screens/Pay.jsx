@@ -18,25 +18,24 @@ export default function Pay({ body, cfg, setCfg, open }) {
     return () => { live = false }
   }, [key])
   if (!list) return error ? <Failed error={error} /> : <Loading>연봉을 모으는 중입니다</Loading>
-  const most = Math.max(1, ...(counts ?? []).map(c => c.total))
   const good = list.bands['안정'] + list.bands['적정']
   const shown = list.companies.filter(c => c.band === '안정' || c.band === '적정').slice(0, 12)
   const rows = shown.length ? shown : list.companies.slice(0, 12)
   return (
     <div className="stack">
       <section className="kpis three" aria-label="희망 연봉">
-        <div className="kpi main">
+        <div className="kpi">
           <h3><label htmlFor="wish">희망 연봉</label></h3>
           <select id="wish" value={wish} onChange={e => setCfg({ ...cfg, min_salary: +e.target.value })}>
             {[...new Set([...PAY, wish])].sort((a, b) => a - b).map(v => <option key={v} value={v}>{v ? `${won(v)}만 원 이상` : '상관없음'}</option>)}
           </select>
           <p>{wish ? `한 달 약 ${won(Math.round(wish / 12))}만 원, 세금 떼기 전` : '고르면 모든 화면에 함께 적용됩니다'}</p>
         </div>
-        <div className="kpi"><h3>{wish ? '희망 연봉에 닿는 회사' : '이 직무의 회사'}</h3><p className="big"><b>{list.total}</b>곳</p><p>이 직무의 대전 회사 {list.pool}곳 가운데</p></div>
-        <div className="kpi"><h3>그중 안정·적정</h3><p className="big"><b>{good}</b>곳</p><p>지금 이력서로 6칸 이상</p></div>
+        <div className="kpi"><h3>{wish ? '희망 연봉에 닿는 회사' : '이 직무의 회사'}</h3><p className="num">{list.total}<small>곳</small></p><p>이 직무의 대전 회사 {list.pool}곳 가운데</p></div>
+        <div className="kpi"><h3>그중 안정·적정</h3><p className="num">{good}<small>곳</small></p><p>지금 이력서로 6칸 이상</p></div>
       </section>
       {!list.total && list.relax.length > 0 && (
-        <div className="no-match"><h3>조건에 맞는 회사가 없습니다</h3><div className="chips">{list.relax.map(w => <button key={w.label} className="chip-btn" onClick={() => setCfg({ ...cfg, ...w.patch })}>{w.label}<b>{w.count}곳</b></button>)}</div></div>
+        <div className="no-match"><h2>조건에 맞는 회사가 없습니다</h2><div className="chips">{list.relax.map(w => <button key={w.label} className="chip-btn" onClick={() => setCfg({ ...cfg, ...w.patch })}>{w.label}<b>{w.count}곳</b></button>)}</div></div>
       )}
       <div className="split pay-split">
         <section className="card pad" aria-labelledby="h-range">
@@ -59,12 +58,11 @@ export default function Pay({ body, cfg, setCfg, open }) {
           <p className="muted">회사 평균 연봉과 같은 규모 신입 평균으로 추정했습니다. 공공기관은 공시된 초임입니다.</p>
         </section>
         <section className="card pad" aria-labelledby="h-steps">
-          <div className="section-head"><h2 id="h-steps">희망 연봉을 바꾸면</h2><span className="note">진한 색은 안정·적정</span></div>
-          <div className="picks">
-            {steps.map((v, i) => (
-              <button key={v} aria-pressed={wish === v} onClick={() => setCfg({ ...cfg, min_salary: v })}><span>{won(v)}만</span><span className="track two">{counts && <><i style={{ width: `${100 * counts[i].total / most}%` }} /><i style={{ width: `${100 * counts[i].good / most}%` }} /></>}</span><b>{counts ? `${counts[i].total}곳` : ''}</b></button>
-            ))}
-          </div>
+          <div className="section-head"><h2 id="h-steps">희망 연봉을 바꾸면</h2></div>
+          <table className="plain-table pick">
+            <thead><tr><th scope="col">희망 연봉</th><th scope="col">닿는 회사</th><th scope="col">안정·적정</th></tr></thead>
+            <tbody>{steps.map((v, i) => <tr key={v} className={wish === v ? 'on' : ''}><th scope="row"><button onClick={() => setCfg({ ...cfg, min_salary: v })}>{won(v)}만 원 이상</button></th><td>{counts ? `${counts[i].total}곳` : ''}</td><td><b>{counts ? `${counts[i].good}곳` : ''}</b></td></tr>)}</tbody>
+          </table>
         </section>
       </div>
     </div>

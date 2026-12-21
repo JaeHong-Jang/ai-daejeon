@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, ExternalLink, Plus } from 'lucide-react'
 import { api } from '../api.js'
-import { BandTag, Failed, Loading, Meter, SectionHead, SourceLink, tidy, won } from '../parts.jsx'
+import { BandTag, Failed, Loading, Meter, Notice, SectionHead, SourceLink, tidy, won } from '../parts.jsx'
 
 const Writing = ({ children }) => <p className="writing">{children}</p>
 const SCALE = [['도전', 3], ['소신', 2], ['적정', 2], ['안정', 3]]
@@ -63,7 +63,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
   return (
     <div className="stack">
       <div className={`float ${heroGone ? 'show' : ''}`} aria-hidden={!heroGone}>
-        <div className="wrap">
+        <div className="float-in">
           <span className="float-name">{tidy(co.name)}</span>
           <b>{up > 0 && <small>{before}칸 → </small>}{cells}칸</b><BandTag band={band} />
           <Meter cells={cells} before={before} band={band} />
@@ -80,6 +80,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
       </div>
       {error && <Failed error={error} retry={retry} />}
 
+      {gap?.mode === 'rule' && <Notice>AI가 응답하지 않아 설명을 정해 둔 문장으로 보여 줍니다. 칸 계산은 같습니다.</Notice>}
       <div className="split report">
         <div className="stack">
           <section className="board result" ref={hero} aria-label="모의지원 결과">
@@ -145,7 +146,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
             </div>
             <dl className="factors">
               {cut.factors.map(f => (
-                <div key={f.label}><dt>{f.label}</dt><dd><span className="track"><i style={{ width: `${f.level * 100}%` }} /></span>{f.text}</dd></div>
+                <div key={f.label}><dt>{f.label}</dt><dd>{f.text}</dd></div>
               ))}
             </dl>
           </section>
@@ -186,14 +187,10 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
           <section className="card pad" aria-labelledby="h-pass">
             <SectionHead id="h-pass" title="합격자와 비교하면" />
             <p className="sample-note">예시 표본 {passers.n}명 · 실제 합격자 아님</p>
-            <div className="bars">
-              {passers.bars.map(b => (
-                <div className="bar-row pass" key={b.name}>
-                  <span>{b.name}</span><span className="track"><i style={{ width: `${b.rate * 100}%` }} /></span><b>{Math.round(b.rate * 100)}%</b>
-                  <span className={`tag ${b.mine ? 'green' : 'miss'}`}>{b.mine ? '있음' : '없음'}</span>
-                </div>
-              ))}
-            </div>
+            <table className="plain-table">
+              <thead><tr><th scope="col">역량</th><th scope="col">표본에서</th><th scope="col">나</th></tr></thead>
+              <tbody>{passers.bars.map(b => <tr key={b.name}><th scope="row">{b.name}</th><td>{Math.round(b.rate * 100)}%</td><td className={b.mine ? 'has' : ''}>{b.mine ? '있음' : '없음'}</td></tr>)}</tbody>
+            </table>
             <p className="muted">실제 합격자 자료가 모이면 이 표본을 바꿉니다. 칸 계산에는 쓰지 않았습니다.</p>
           </section>
         </div>

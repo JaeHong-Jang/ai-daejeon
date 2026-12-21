@@ -6,15 +6,11 @@ const HOW = [
 
 export default function About() {
   return (
-    <>
-    <section className="why" aria-labelledby="h-why">
-      <div className="scene">
-      <img src="/platform.webp" alt="" width="1600" height="900" />
-      <div>
-      <h2 id="h-why">이번 역은 ‘쉬었음’,<br />다음 역은 대전입니다</h2>
-      <p className="why-text">구직을 쉬던 청년은 해 온 일이 어느 회사에 쓰이는지 알기 어렵고, 일자리를 찾아 주는 상담사는 서류에 시간을 뺏깁니다. 이력서 한 장을 넣으면 지금 맞는 대전 회사와 다음에 채울 역량이 한 화면에 나옵니다.</p>
-      </div>
-      </div>
+    <div className="stack">
+    <section className="card pad why" aria-labelledby="h-why">
+      <img src="/platform.webp" alt="해 질 무렵 승강장에 선 청년" />
+      <h2 id="h-why">왜 만들었나</h2>
+      <p>구직을 쉬던 청년은 해 온 일이 어느 회사에 쓰이는지 알기 어렵고, 일자리를 찾아 주는 상담사는 서류에 시간을 뺏깁니다. 이력서 한 장으로 지금 맞는 대전 회사와 다음에 채울 역량을 함께 보여 주려고 만들었습니다.</p>
       <ul className="why-nums">
         <li><b>35만 6천<small>명</small></b><span>‘쉬었음’이라고 답한 15~29세</span><small>국가데이터처 2026년 11월 고용동향</small></li>
         <li><b>48.1<small>%</small></b><span>취업 희망 1순위가 대전인 대학생</span><small>HRD4U 2022년, 대전 7개 대학 873명</small></li>
@@ -23,7 +19,7 @@ export default function About() {
       </ul>
     </section>
 
-    <section className="how" aria-labelledby="h-how">
+    <section className="card pad how" aria-labelledby="h-how">
       <h2 id="h-how">이렇게 계산합니다</h2>
       <ol>{HOW.map(([t, d], i) => <li key={t}><b>{i + 1}</b><h3>{t}</h3><p>{d}</p></li>)}</ol>
     </section>
@@ -36,6 +32,6 @@ export default function About() {
         <li><b>합격자 비교</b> 예시 표본입니다. 실제 합격자 자료가 아니며 칸 계산에 쓰지 않습니다.</li>
       </ul>
     </section>
-    </>
+    </div>
   )
 }

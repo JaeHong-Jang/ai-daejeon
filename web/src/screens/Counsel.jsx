@@ -1,5 +1,5 @@
 import { ArrowLeft, Printer } from 'lucide-react'
-import { BandTag, Meter, tidy, won } from '../parts.jsx'
+import { BandTag, tidy, won } from '../parts.jsx'
 import '../counsel.css'
 
 // 상담사와 청년이 같이 보는 한 장. 이미 받은 결과만 모으고, 이력서 원문은 근거 문장만 싣는다.
@@ -45,7 +45,7 @@ export default function Counsel({ cv, analysis, companies, back }) {
                 <td>{c.gu}</td>
                 <td>{won(c.members)}명</td>
                 <td>{c.salary.low == null ? '추정하지 않음' : `${won(c.salary.low)}만~${won(c.salary.high)}만 원`}</td>
-                <td><p>{c.cells}칸 <BandTag band={c.band} /></p><Meter cells={c.cells} before={c.cells_before} band={c.band} /></td>
+                <td><p>{c.cells}칸 <BandTag band={c.band} /></p></td>
               </tr>
             ))}</tbody>
           </table>

@@ -10,9 +10,14 @@ os.environ["ANTHROPIC_API_KEY"] = ""
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from server import cv  # noqa: E402
+from server import ai, cv  # noqa: E402
 from server.data import DIR  # noqa: E402
 from server.main import app  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def fresh_breaker():
+    ai._down.update(fails=0, until=0.0)
 
 
 @pytest.fixture(scope="session")

@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from .ai import ai_allowed, claude, run
 from .data import CERTS, JOBS, requirements
 from .match import band, cells, cut, score
+from .private import hide
 
 log = logging.getLogger("uvicorn.error")
 FORBIDDEN = json.loads((Path(__file__).resolve().parent.parent / "harness/policies/forbidden-phrases.json").read_text(encoding="utf-8"))["표현"]
@@ -80,7 +81,7 @@ def report(c, job_id, have, exp, added, evidence):
 def _polish(out, c, job_id):
     facts = json.dumps({
         "직무": JOBS[job_id]["이름"], "회사": c["name"], "지금": f"{out['cells']}칸 {out['band']}", "요약": out["summary"],
-        "강점": [{"역량": s["name"], "이력서 문장": s["quote"][:300]} for s in out["strengths"]],
+        "강점": [{"역량": s["name"], "이력서 문장": hide(s["quote"][:300])} for s in out["strengths"]],
         "보완": [{"역량": g["name"], "직무 공통 요건": g["requirement"], "채우면": f"{g['to_cells']}칸 {g['to_band']}"} for g in out["gaps"]],
     }, ensure_ascii=False)
     try:

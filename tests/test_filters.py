@@ -18,7 +18,7 @@ def test_filters_keep_only_matching(api):
 
 @pytest.mark.parametrize("hard", [
     {"gus": ["동구"], "min_salary": 9000}, {"min_salary": 20000}, {"gus": ["중구"], "prefs": ["balance", "growth", "stable"], "must": True},
-    {"gus": ["없는구"], "min_salary": 20000, "prefs": ["mood"], "must": True},
+    {"gus": ["없는구"], "min_salary": 20000, "prefs": ["mood"], "must": True}, {"gus": ["동구"], "min_salary": 4000, "prefs": ["growth"], "must": True},
 ])
 def test_no_match_offers_ways_out(api, hard):
     r = ask(api, **hard)
@@ -28,12 +28,21 @@ def test_no_match_offers_ways_out(api, hard):
         assert ask(api, **{**hard, **way["patch"]})["total"] == way["count"] > r["total"]
 
 
-def test_boost_matches_real_change(api):
+@pytest.mark.parametrize("gus", [[], ["서구"]])
+def test_boost_matches_real_change(api, gus):
     have = ["프로그래밍 언어", "백엔드 프레임워크", "REST API", "Git"]
-    r = ask(api, have=have)
+    r = ask(api, have=have, gus=gus)
     b = r["boost"]
     good = lambda x: x["bands"]["안정"] + x["bands"]["적정"]
-    assert good(r) == b["from"] and good(ask(api, have=have, added=[b["name"]])) == b["to"] > b["from"]
+    assert good(r) == b["from"] and good(ask(api, have=have, gus=gus, added=[b["name"]])) == b["to"] > b["from"]
     assert r["relax"] == [] and r["near"] == []
     low = ask(api, have=[])["boost"]  # 필수 역량이 모자라도 무엇부터 채울지는 알려 준다
     assert low["name"] and low["from"] == low["to"] == 0
+
+
+def test_line_tells_same_cells_apart(api):
+    r = ask(api, have=["프로그래밍 언어", "SQL", "백엔드 프레임워크", "데이터베이스 설계", "REST API", "Git", "Docker", "클라우드"])
+    top = [c for c in r["companies"] if c["cells"] == 10]
+    assert len(top) > 5 and len({c["line"] for c in top}) > 5
+    c = top[0]
+    assert api.post("/api/company", json={**BODY, "id": c["id"]}).json()["cut"]["line"] == c["line"]

@@ -7,7 +7,8 @@ from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
 from .ai import MODELS, ai_allowed, ai_ready, claude, model_name, run  # noqa: F401  (MODELS와 ai_ready는 검사와 비교 스크립트가 여기서 읽는다)
-from .data import JOBS, VARIANTS, requirements
+from .data import CERTS, JOBS, VARIANTS, requirements
+from .private import hide_all
 
 log = logging.getLogger("uvicorn.error")
 
@@ -20,7 +21,7 @@ class Found(BaseModel):
 class Reading(BaseModel):
     found: list[Found]
     projects: int = Field(description="본인이 직접 만든 프로젝트 수")
-    interns: int = Field(description="회사·연구실 인턴 또는 현장실습 횟수. 동아리와 근로장학은 세지 않는다")
+    interns: list[str] = Field(description="인턴, 현장실습, 연구보조원(Research Assistant) 경험을 적은 줄마다 글자 그대로. 동아리와 근로장학은 뺀다")
     certs: list[str] = Field(description="최종 취득한 자격증 이름. 어학 점수, 필기 합격, 준비 중은 뺀다")
     awards: int = Field(description="수상 횟수")
 
@@ -47,14 +48,15 @@ class Locator:
 
     def __init__(self, lines):
         self.lines = lines
-        # PDF가 ff를 한 글자(ﬀ)로 붙여 놓아도 맞도록 풀어서 비교한다
-        chars = [(i, j, c) for i, x in enumerate(lines) for j, ch in enumerate(x["text"]) for c in unicodedata.normalize("NFKC", ch) if not c.isspace()]
-        self.where = [(i, j) for i, j, _ in chars]
-        self.text = "".join(c for *_, c in chars)
+        # PDF가 ff를 한 글자(ﬀ)로 붙여 놓아도 맞도록 풀어서 비교한다. 셋째는 원문, 넷째는 AI가 본 글(이름과 연락처를 가린 것)
+        chars = [(i, j, c, "○" if h == "○" else c) for i, (x, hidden) in enumerate(zip(lines, hide_all([x["text"] for x in lines])))
+                 for j, (ch, h) in enumerate(zip(x["text"], hidden)) for c in unicodedata.normalize("NFKC", ch) if not c.isspace()]
+        self.where = [(i, j) for i, j, *_ in chars]
+        self.text, self.seen = "".join(c[2] for c in chars), "".join(c[3] for c in chars)
 
     def find(self, quote):
         q = re.sub(r"\s+", "", unicodedata.normalize("NFKC", quote))
-        at = self.text.find(q) if len(q) >= 3 else -1
+        at = max(self.text.find(q), self.seen.find(q)) if len(q) >= 3 else -1
         if at < 0:
             return []
         spans = {}
@@ -110,7 +112,9 @@ def by_rule(lines, job_id):
     }
 
 
-CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|(?:\+82[- ]?|0)1[016-9][- .]?\d{3,4}[- .]?\d{4}")
+ROLE = re.compile(r"인턴(?!십? ?지원)|현장실습|\bintern(?:ship)?\b|research assistant|연구보조원", re.I)
+WORK = re.compile(r"연구생|실습생|researcher|근무|재직", re.I)
+PLACE = re.compile(r"연구실|연구소|연구원|센터|랩|\blab\b|회사|기업|\(주\)|\bco\.|\bltd\b|\binc\b", re.I)
 AI_CHARS = 40_000  # 보통 이력서의 두 배. 공개 주소라 한 번에 보내는 양을 막아 둔다
 
 
@@ -118,16 +122,51 @@ def by_ai(lines, job_id, model=None):
     skills = "\n".join(
         f"- {r['name']} (다른 표기: {', '.join(VARIANTS.get(r['name'], [])[1:9]) or '없음'})" for r in requirements(JOBS[job_id])
     )
-    cv = CONTACT.sub("(연락처)", "\n".join(x["text"] for x in lines))[:AI_CHARS]
+    cv = "\n".join(hide_all([x["text"] for x in lines]))[:AI_CHARS]
     chain = PROMPT | claude(model).with_structured_output(Reading, method="json_schema")
-    return run(chain, {"skills": skills, "cv": cv}, 30).model_dump()
+    reading = run(chain, {"skills": skills, "cv": cv}, 30).model_dump()
+    return {**reading, "interns": _count_interns(lines, reading["interns"]) or _dated_roles(lines), "certs": reading["certs"] or _dated_certs(lines)}
+
+
+def _count_interns(lines, quotes):
+    """횟수는 코드가 센다. 원문에 없는 문장과, 역할 이름이나 소속 없이 한 일만 적은 문장은 세지 않는다."""
+    locate = Locator(lines)
+    return len({spots[0]["n"] for q in quotes if (spots := locate.find(q)) and (ROLE.search(q) or WORK.search(q) and PLACE.search(q))})
+
+
+def _dated_pairs(lines):
+    """두 줄씩 붙여 연도가 있는 곳만. PDF는 날짜와 이름이 다른 줄로 나뉘기도 한다."""
+    pairs = [{"text": f"{a['text']} {b['text']}"} for a, b in zip(lines, [*lines[1:], {"text": ""}])]
+    return [p for p in pairs if re.search(r"20\d\d", p["text"]) and "준비" not in p["text"]]
+
+
+def _dated_roles(lines):
+    """AI가 인턴을 하나도 못 찾았을 때: 역할 이름이 연도와 함께 적힌 곳이 있으면 한 번으로 센다."""
+    return int(any(ROLE.search(p["text"]) and not NOT_DONE.search(p["text"]) for p in _dated_pairs(lines)))
+
+
+def _dated_certs(lines):
+    """AI가 자격증을 하나도 못 찾았을 때: 사전에 있는 자격증이 취득 연도와 함께 적힌 곳을 찾는다."""
+    pairs = _dated_pairs(lines)
+    return [name for name in sorted(CERTS - {"영어", "운전면허"}) if _mentions(pairs, name)]
+
+
+def _ask(lines, job_id):
+    """드물게 거의 빈 답이 온다. 사전으로도 보이는 역량을 셋 이상 놓쳤으면 한 번 더 묻는다."""
+    first = by_ai(lines, job_id)
+    if len({f["name"] for f in by_rule(lines, job_id)["found"]} - {f["name"] for f in first["found"]}) >= 3 and ai_allowed():
+        try:
+            return max(first, by_ai(lines, job_id), key=lambda r: len(r["found"]))
+        except Exception as e:
+            log.warning("AI 재확인 실패, 첫 답을 씁니다: %s", type(e).__name__)
+    return first
 
 
 def analyze(lines, job_id):
     mode = "rule"
     if ai_allowed():
         try:
-            reading, mode = by_ai(lines, job_id), "ai"
+            reading, mode = _ask(lines, job_id), "ai"
         except Exception as e:  # AI가 멈춰도 서비스는 계속 돈다
             log.warning("AI 추출 실패, 사전 방식으로 바꿉니다: %s", type(e).__name__)
     if mode == "rule":

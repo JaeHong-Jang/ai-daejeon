@@ -1,61 +1,48 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react'
-import { CvPaper, SectionHead, SourceLink } from '../parts.jsx'
+import { ArrowRight, Highlighter } from 'lucide-react'
+import { CvPaper, Notice, SourceLink, useStrokes } from '../parts.jsx'
 
-const GROUPS = [['required', '필수'], ['preferred', '우대']]
-
-export default function Skills({ cv, analysis, total, next }) {
-  const { skills, missing, dropped, experience, mode, job } = analysis
-  const [pick, setPick] = useState({ name: skills[0]?.name, n: null })
-  const skill = skills.find(s => s.name === pick.name)
-  const quotes = useMemo(() => skills.flatMap(s => s.evidence.map(e => ({ ...e, on: s.name === pick.name && (pick.n == null || pick.n === e.n) }))), [skills, pick])
-  const focus = useMemo(() => skill && { n: pick.n ?? skill.evidence[0]?.n }, [skill, pick])
-  const pageOf = n => cv.lines.find(l => l.n === n)?.page
+export default function Skills({ cv, analysis, total, next, again }) {
+  const { skills, missing, dropped, experience, mode } = analysis
+  const [pick, setPick] = useState(null)
+  const [replay, setReplay] = useState(null)
+  const { drawn, strokes } = useStrokes(replay)
+  const playing = replay && drawn < strokes.length
+  const all = useMemo(() => skills.flatMap(s => s.evidence.map(e => ({ ...e, name: s.name }))), [skills])
+  const quotes = useMemo(() => playing ? strokes.slice(0, drawn).map((s, i) => ({ ...s, on: i === drawn - 1 })) : all.map(e => ({ ...e, on: e.name === pick })), [all, pick, playing, strokes, drawn])
+  const focus = useMemo(() => {
+    const s = playing ? strokes[drawn - 1] : all.find(e => e.name === pick)
+    return s && { n: s.n }
+  }, [all, pick, playing, strokes, drawn])
 
   return (
     <div className="stack">
-      <div className="heading">
+      <div className="page-head with-action">
         <div>
-          <h1>이력서에서 역량 {skills.length}개를 찾았습니다</h1>
-          <p className="meta"><span>{job.name}</span><span className="tag">{mode === 'ai' ? 'AI 분석' : '사전 방식'}</span>{cv.sample && <span className="tag est">가상 인물</span>}</p>
+          <h1>내 역량</h1>
+          <p>이력서에서 {skills.length}개를 찾았고 {missing.length}개는 없습니다. 역량을 누르면 근거 문장으로 갑니다.</p>
         </div>
+        <button className="outline" disabled={playing} onClick={() => { setPick(null); setReplay([...skills]) }}><Highlighter size={17} aria-hidden />줄 긋기 다시 보기</button>
         <button className="primary" onClick={next}>대전 회사 {total}곳 보기<ArrowRight size={18} aria-hidden /></button>
       </div>
-
-      <div className="split skills">
+      {mode === 'rule' && <Notice action={<button className="outline" onClick={again}>AI로 다시 분석</button>}>AI가 응답하지 않아 역량 사전으로 찾았습니다. 이력서에 이름이 그대로 적힌 역량만 나옵니다.</Notice>}
+      <div className="split reading">
         <section className="card cv-card" aria-label="이력서">
-          <CvPaper lines={cv.lines} quotes={quotes} focus={focus} />
+          <CvPaper lines={cv.lines} quotes={quotes} focus={focus} labels />
         </section>
-
         <div className="stack">
-          <section className="card pad" aria-labelledby="h-have">
-            <SectionHead id="h-have" title="근거가 있는 역량" note="누르면 원문에 표시됩니다" />
-            {!skills.length && <p>이 직무에 맞는 역량을 이력서에서 찾지 못했습니다. 아래 비어 있는 역량부터 확인해 보세요.</p>}
-            {GROUPS.map(([group, label]) => {
-              const list = skills.filter(s => s.group === group)
-              return list.length > 0 && (
-                <div className="skill-group" key={group}>
-                  <h3>{label} <small>{list.length} / {list.length + missing.filter(m => m.group === group).length}</small></h3>
-                  <div className="chips">
-                    {list.map(s => (
-                      <button key={s.name} className="chip-btn have" aria-pressed={s.name === pick.name} onClick={() => setPick({ name: s.name, n: null })}>
-                        <Check size={14} aria-hidden />{s.name}{s.evidence.length > 1 && <small>{s.evidence.length}</small>}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )
-            })}
-            {skill && (
-              <div className="picked" aria-live="polite">
-                <h3>{skill.name}의 근거</h3>
-                {skill.evidence.map(e => (
-                  <button key={`${e.n}${e.quote}`} className="quote" onClick={() => setPick({ name: skill.name, n: e.n })}>
-                    <span>{e.quote}</span><small>{pageOf(e.n)}쪽 · {e.n}번째 줄</small>
+          <section className="card pad found-list" aria-labelledby="h-have">
+            <div className="section-head"><h2 id="h-have">근거가 있는 역량</h2><span className="note">{skills.length}개</span></div>
+            {!skills.length && <p>이 직무에 맞는 역량을 찾지 못했습니다. 아래 없는 역량부터 확인해 보세요.</p>}
+            <ul>
+              {skills.map(s => (
+                <li key={s.name} className={pick === s.name ? 'now' : ''}>
+                  <button aria-pressed={pick === s.name} onClick={() => { setReplay(null); setPick(pick === s.name ? null : s.name) }}>
+                    <h3>{s.name}<span className="tag">{s.group === 'required' ? '필수' : '우대'}</span></h3><p>{s.evidence[0]?.quote}</p>
                   </button>
-                ))}
-              </div>
-            )}
+                </li>
+              ))}
+            </ul>
             {dropped.length > 0 && (
               <details>
                 <summary>근거가 없어 뺀 역량 {dropped.length}개</summary>
@@ -63,30 +50,26 @@ export default function Skills({ cv, analysis, total, next }) {
               </details>
             )}
           </section>
-
           <section className="card pad" aria-labelledby="h-miss">
-            <SectionHead id="h-miss" title="비어 있는 역량" note={`${missing.length}개`} />
+            <div className="section-head"><h2 id="h-miss">이력서에 없는 역량</h2><span className="note">{missing.length}개</span></div>
             {!missing.length && <p>이 직무에서 요구하는 역량이 모두 이력서에 있습니다.</p>}
-            <ul className="missing">
+            <ul className="rows">
               {missing.map(m => (
                 <li key={m.name}>
-                  <span className="tag miss">{m.name}</span>
-                  <p>{m.source_url ? m.requirement : '공고에서 자주 보이지만 아직 원문을 확인하지 못한 요건입니다.'}</p>
-                  <span className="end"><small>{m.group === 'required' ? '필수' : '우대'}</small>{m.source_url && <SourceLink url={m.source_url} />}</span>
+                  <h3>{m.name}<span className="tag">{m.group === 'required' ? '필수' : '우대'}</span></h3>
+                  <p>{m.source_url ? <>{m.requirement} <SourceLink url={m.source_url} /></> : '공고에서 자주 보이지만 아직 원문을 확인하지 못한 요건입니다.'}</p>
                 </li>
               ))}
             </ul>
           </section>
-
           <section className="card pad" aria-labelledby="h-exp">
-            <SectionHead id="h-exp" title="경험과 자격" />
+            <div className="section-head"><h2 id="h-exp">경험과 자격</h2><span className="note">{mode === 'ai' ? 'AI 분석' : '사전 방식'}</span></div>
             <dl className="facts">
               <div><dt>프로젝트</dt><dd>{experience.projects}개</dd></div>
               <div><dt>인턴</dt><dd>{experience.interns}회</dd></div>
               <div><dt>수상</dt><dd>{experience.awards}회</dd></div>
               <div><dt>자격증</dt><dd>{experience.certs.length ? experience.certs.join(', ') : '없음'}</dd></div>
             </dl>
-            <p className="hint"><ShieldCheck size={14} aria-hidden />{mode === 'ai' ? '역량은 AI가 찾고, 인용 문장은 코드가 원문과 대조했습니다.' : 'AI 대신 역량 사전으로 이력서의 낱말을 맞췄습니다.'}</p>
           </section>
         </div>
       </div>

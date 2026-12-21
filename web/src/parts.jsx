@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { ChevronRight, CircleAlert, ExternalLink, LoaderCircle, Moon, ShieldCheck, Smile, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CircleAlert, ExternalLink, LoaderCircle, Moon, ShieldCheck, Smile, TrendingUp, Wallet } from 'lucide-react'
 
 export const won = n => n.toLocaleString('ko-KR')
 export const tidy = name => name.normalize('NFKC') // 원자료의 （주）, ㈜를 (주)로
@@ -19,14 +19,9 @@ export function Meter({ cells, before = cells, band, size = '' }) {
 
 export const BandTag = ({ band }) => <span className="band" data-band={band}>{band}</span>
 
-export function SectionHead({ no, title, note, id }) {
-  return (
-    <div className="section-head">
-      <h2 id={id}>{no && <b>{no}</b>}{title}</h2>
-      {note && <span className="note">{note}</span>}
-    </div>
-  )
-}
+export const SectionHead = ({ title, note, id }) => (
+  <div className="section-head"><h2 id={id}>{title}</h2>{note && <span className="note">{note}</span>}</div>
+)
 
 export const Loading = ({ children }) => (
   <p className="loading" role="status"><LoaderCircle className="spin" size={18} aria-hidden />{children}</p>
@@ -38,6 +33,9 @@ export const Failed = ({ error, retry }) => (
     {retry && <button className="link" onClick={retry}>다시 시도</button>}
   </div>
 )
+
+// AI가 답하지 않아 정해 둔 방식으로 돌린 결과일 때 알린다.
+export const Notice = ({ children, action }) => <div className="notice" role="status"><CircleAlert size={18} aria-hidden /><span>{children}</span>{action}</div>
 
 export const SourceLink = ({ url, children = '요건 원문' }) => url
   ? <a className="link" href={url} target="_blank" rel="noreferrer">{children}<ExternalLink size={13} aria-hidden /><span className="sr">(새 창)</span></a>
@@ -116,7 +114,7 @@ function markLines(lines, quotes) {
   return marks
 }
 
-export function CvPaper({ lines, quotes = [], focus }) {
+export function CvPaper({ lines, quotes = [], focus, labels }) {
   const box = useRef(null)
   const marks = useMemo(() => markLines(lines, quotes), [lines, quotes])
   useEffect(() => {
@@ -140,7 +138,7 @@ export function CvPaper({ lines, quotes = [], focus }) {
             {(li === 0 || lines[li - 1].page !== l.page) && <div className="page-label">{l.page}쪽</div>}
             <div className={`ln ${l.kind}`} data-n={l.n}>
               <span className="no" aria-hidden>{l.n}</span>
-              <p>{parts.map((p, i) => p.v ? <mark key={`${i}-${p.v}`} className={p.v === 2 ? 'on' : ''}>{p.t}</mark> : p.t)}</p>
+              <p>{parts.map((p, i) => p.v ? <mark key={`${i}-${p.v}`} className={p.v === 2 ? 'on' : ''}>{p.t}</mark> : p.t)}{labels && [...new Set(quotes.filter(q => q.n === l.n).map(q => q.name))].map(n => <span key={n} className="lab">{n}</span>)}</p>
             </div>
           </div>
         )
@@ -149,27 +147,42 @@ export function CvPaper({ lines, quotes = [], focus }) {
   )
 }
 
-export function CompanyRow({ c, open }) {
+// 회사 목록 표. short는 첫 화면용으로 열을 줄인다.
+export function CompanyTable({ list, open, short, score }) {
   return (
-    <li className="company">
-      <div className="who">
-        <h3><button onClick={() => open(c.id)}>{tidy(c.name)}</button></h3>
-        <p>{c.industry}</p>
-        <p className="tags"><span className="tag">{c.gu}</span>{c.badges.map(b => <span key={b} className="tag green">{b}</span>)}</p>
-      </div>
-      <div className="cells">
-        <p><b>{c.cells}<small>칸</small></b><BandTag band={c.band} />{c.cells > c.cells_before && <span className="tag up">{c.cells_before}칸에서</span>}{c.line != null && <span className="line">기준선 {c.line}점</span>}</p>
-        <Meter cells={c.cells} before={c.cells_before} band={c.band} />
-        {c.missed ? <p className="missed">{c.missed.map(m => <span key={m} className="tag miss">{m}</span>)}</p> : c.prefs.length > 0 && <p className="hits">{c.prefs.map(p => <span key={p.id} className={p.hit ? 'hit' : ''} title={p.why}>{p.label}<span className="sr">{p.hit ? ' 맞음' : ' 확인 안 됨'}</span></span>)}</p>}
-      </div>
-      <div className="money">
-        <Salary salary={c.salary} />
-        <p className={c.net > 0 ? 'net plus' : 'net'}>
-          {c.net > 0 ? <TrendingUp size={15} aria-hidden /> : c.net < 0 ? <TrendingDown size={15} aria-hidden /> : null}
-          10월 {c.net === 0 ? '변동 없음' : `${c.net > 0 ? '+' : '−'}${Math.abs(c.net)}명`}
-        </p>
-      </div>
-      <ChevronRight className="go" size={18} aria-hidden />
-    </li>
+    <div className="scroll-x">
+      <table className={`firms ${short ? 'short' : ''}`}>
+        <thead><tr><th scope="col">회사</th><th scope="col">위치</th><th scope="col">모의 결과</th><th scope="col">예상 신입 연봉</th>{!short && <><th scope="col">원하는 조건</th><th scope="col">10월 인원</th></>}</tr></thead>
+        <tbody>
+          {list.map(c => (
+            <tr key={c.id} className="company" onClick={() => open(c.id)}>
+              <th scope="row"><h3><button onClick={e => { e.stopPropagation(); open(c.id) }}>{tidy(c.name)}</button></h3><small>{c.industry}</small></th>
+              <td>{c.gu}</td>
+              <td className="cells"><b>{c.cells}칸</b> <BandTag band={c.band} />{c.cells > c.cells_before && <small>채우기 전 {c.cells_before}칸</small>}{c.line != null && !short && <small>기준선 {c.line}점{score != null && `, 내 점수가 ${Math.abs(score - c.line).toFixed(1)}점 ${score >= c.line ? '위' : '아래'}`}</small>}</td>
+              <td><Salary salary={c.salary} /></td>
+              {!short && (
+                <>
+                  <td className="wants">{c.missed ? c.missed.map(m => <span key={m} className="tag miss">{m}</span>) : c.prefs.length ? c.prefs.map(p => <span key={p.id} className={p.hit ? 'hit' : ''} title={p.why}>{p.hit ? '✓' : '–'} {p.label}</span>) : c.badges.slice(0, 2).map(b => <span key={b}>{b}</span>)}</td>
+                  <td className={c.net > 0 ? 'plus' : ''}>{c.net === 0 ? '그대로' : `${c.net > 0 ? '+' : '−'}${Math.abs(c.net)}명`}</td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
+}
+
+// 이력서 순서대로 근거에 한 줄씩 긋는다.
+export function useStrokes(skills) {
+  const strokes = useMemo(() => (skills ?? []).flatMap(s => s.evidence.map(e => ({ ...e, name: s.name }))).sort((a, b) => a.n - b.n), [skills])
+  const [drawn, setDrawn] = useState(0)
+  useEffect(() => { setDrawn(0) }, [strokes])
+  useEffect(() => {
+    if (drawn >= strokes.length) return
+    const t = setTimeout(() => setDrawn(d => d + 1), drawn ? 850 : 250)
+    return () => clearTimeout(t)
+  }, [drawn, strokes])
+  return { strokes, drawn, skip: () => setDrawn(strokes.length) }
 }

@@ -39,12 +39,12 @@
 {"score":{"total":67.8,"required":61.5,"preferred":55.6,"experience":100,"certs":80,"gate":false},
  "total":288,"bands":{"안정":40,"적정":90,"소신":120,"도전":38},
  "companies":[{"id":15,"name":"(주)예시","industry":"응용 소프트웨어 개발 및 공급업","gu":"유성구","dong":"관평동","members":120,"size":"50~299명",
-   "hires":6,"leaves":2,"net":4,"cells":7,"band":"적정","cells_before":5,
+   "hires":6,"leaves":2,"net":4,"cells":7,"band":"적정","line":63.4,"cells_before":5,
    "salary":{"low":3200,"high":4070,"avg":4100,"capped":false,"note":""},
    "badges":["코스닥 상장","가족친화인증"],
    "prefs":[{"id":"growth","label":"성장 중","hit":true,"why":"10월에 4명 늘었습니다"}],"prefs_hit":1}]}
 ```
-금액은 만 원/년. low/high가 null이면 범위 대신 `note`를 보여 준다(초임을 공시한 공공기관, 상한에 닿은 회사, 시간제가 많은 회사). `cells_before`는 `added` 없이 계산한 칸(없으면 cells와 같음). `gate:true`는 필수 역량이 절반 미만이라 최대 4칸이라는 뜻. 회사는 최대 60개.
+금액은 만 원/년. low/high가 null이면 범위 대신 `note`를 보여 준다(초임을 공시한 공공기관, 상한에 닿은 회사, 시간제가 많은 회사). `line`은 이 회사의 합격선(50~100)이다. 내 점수(`score.total`)와의 차이로 같은 칸끼리도 여유를 견줄 수 있다. `cells_before`는 `added` 없이 계산한 칸(없으면 cells와 같음). `gate:true`는 필수 역량이 절반 미만이라 최대 4칸이라는 뜻. 회사는 최대 60개.
 `pool`: 거르기 전 이 직무의 회사 수. `boost`: 하나만 더 채웠을 때 안정·적정 회사가 가장 많이 늘어나는 역량 `{"name":"SQL","from":202,"to":260}`. 늘지 않으면(`from`과 `to`가 같음) 점수가 가장 많이 오르는 역량. 빈 역량이 없으면 null.
 맞는 회사가 5곳보다 적으면 `relax`(무엇을 풀면 몇 곳이 되는지 `[{"label":"대전 전체로 넓히기","patch":{"gus":[]},"count":12}]`, `patch`를 요청에 덮어쓰면 된다)와 `near`(조건에 가장 가까운 회사 최대 5곳, 회사 항목에 `missed:["서구에 있음"]`이 더 붙는다)를 채운다. 그 밖에는 빈 목록.
 구간: 8~10 안정, 6~7 적정, 4~5 소신, 1~3 도전.

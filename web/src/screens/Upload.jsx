@@ -1,47 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowRight, FileText, Lock, Search, Upload as UploadIcon, UserRound, X } from 'lucide-react'
 import { api } from '../api.js'
-import { BandTag, Failed, Meter, PrefPicker, Salary, SectionHead, tidy } from '../parts.jsx'
+import { Failed, PrefPicker, SectionHead } from '../parts.jsx'
 
 const TYPES = ['pdf', 'docx', 'txt', 'md']
-
-// 첫 화면의 승차권은 예시 이력서로 서버가 계산한 값을 그대로 보여 준다.
-const DEMO = {
-  job_id: 'backend_web', have: ['프로그래밍 언어', '백엔드 프레임워크', 'REST API', 'Git', '프론트엔드 개발', '정보처리기사'],
-  experience: { projects: 2, interns: 1, certs: ['정보처리기사'], awards: 1 }, prefs: [], sort: 'cells', q: '플랜아이',
-}
-
-function DemoTicket() {
-  const [co, setCo] = useState(null)
-  const [on, setOn] = useState(false)
-  const [auto, setAuto] = useState(true)
-  useEffect(() => {
-    Promise.all([[], ['SQL']].map(added => api('matches', { ...DEMO, added }))).then(r => setCo(r.map(d => d.companies[0])), () => {})
-  }, [])
-  useEffect(() => {
-    if (!co || !auto) return
-    const t = setTimeout(() => setOn(v => !v), on ? 3600 : 1800)
-    return () => clearTimeout(t)
-  }, [co, on, auto])
-  if (!co?.[0]) return <div className="demo" />
-  const c = co[on ? 1 : 0]
-  return (
-    <div className="demo">
-      <div className="demo-main">
-        <p className="demo-label">예시 이력서로 넣어 본 결과</p>
-        <h2>{tidy(c.name)}</h2>
-        <p className="demo-meta">{c.gu} · 백엔드·웹 개발</p>
-        <p className="demo-cells"><b>{c.cells}</b>칸 <BandTag band={c.band} /></p>
-        <Meter cells={c.cells} before={c.cells_before} band={c.band} size="mid" />
-      </div>
-      <div className="demo-stub">
-        <p>예상 신입 연봉</p>
-        <Salary salary={c.salary} />
-        <button type="button" aria-pressed={on} onClick={() => { setAuto(false); setOn(!on) }}>{on ? 'SQL을 채웠습니다' : 'SQL을 채우면?'}</button>
-      </div>
-    </div>
-  )
-}
 
 export default function Upload({ options, cfg, setCfg, start }) {
   const [input, setInput] = useState(null) // { file } | { sample }
@@ -90,21 +52,9 @@ export default function Upload({ options, cfg, setCfg, start }) {
   }
 
   return (
-    <>
-    <section className="hero">
-      <div className="hero-in">
-        <div className="hero-copy">
-          <h1>남아도 돼유?</h1>
-          <p>서울로 가기 전에, 대전 회사부터 넣어 보세요. 이력서 한 장이면 회사마다 몇 칸인지, 무엇을 채우면 되는지 보여 줍니다.</p>
-        </div>
-        <DemoTicket />
-      </div>
-    </section>
-
-    <form onSubmit={submit} className="apply" noValidate>
-      <div className="card sheet">
-        <section aria-labelledby="h-cv">
-          <SectionHead no="01" id="h-cv" title="이력서" note="PDF, DOCX, TXT, MD · 5MB까지" />
+    <form onSubmit={submit} className="upload" noValidate>
+        <section className="card pad" aria-labelledby="h-cv">
+          <SectionHead id="h-cv" title="1. 이력서" />
           {pasting ? (
             <div className="paste">
               <label htmlFor="cv-text">이력서나 포트폴리오 글을 붙여 넣어 주세요</label>
@@ -122,7 +72,7 @@ export default function Upload({ options, cfg, setCfg, start }) {
               onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]) }}>
               <UploadIcon size={26} aria-hidden />
               <b>파일을 끌어 놓거나 눌러서 고르기</b>
-              <span>이력서, 자기소개서, 포트폴리오</span>
+              <span>PDF, DOCX, TXT, MD · 5MB까지</span>
             </button>
           )}
           <input ref={picker} type="file" hidden accept=".pdf,.docx,.txt,.md" onChange={e => { take(e.target.files[0]); e.target.value = '' }} />
@@ -137,9 +87,9 @@ export default function Upload({ options, cfg, setCfg, start }) {
           </div>
         </section>
 
-        <section aria-labelledby="h-job">
-          <SectionHead no="02" id="h-job" title="희망 직무" />
-          <label className="field">하고 싶은 일
+        <section className="card pad" aria-labelledby="h-job">
+          <SectionHead id="h-job" title="2. 희망 직무" />
+          <label className="field">하고 싶은 일을 적으면 직무를 찾아 드립니다
             <span className="with-btn">
               <input value={wish} placeholder="예: 서버 개발하고 싶어요" onChange={e => setWish(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); findJob() } }} />
@@ -155,23 +105,23 @@ export default function Upload({ options, cfg, setCfg, start }) {
               ))}
             </div>
           )}
-          <label className="field">직무
+          <label className="field">직접 고르기
             <select value={cfg.job_id} onChange={e => setCfg({ ...cfg, job_id: e.target.value })}>
               <option value="" disabled>직무를 골라 주세요</option>
               {options.jobs.map(j => <option key={j.id} value={j.id}>{j.name}</option>)}
             </select>
           </label>
-          <SectionHead no="03" title="원하는 회사" />
+        </section>
+
+        <section className="card pad" aria-labelledby="h-want">
+          <SectionHead id="h-want" title="3. 원하는 회사" note="건너뛰어도 됩니다" />
           <PrefPicker {...{ options, cfg, setCfg }} />
         </section>
         <div className="submit">
-          <p className="lock"><Lock size={15} aria-hidden />이력서는 저장하지 않습니다. 분석할 때 글이 Claude API로 전달됩니다.</p>
+          <p className="lock"><Lock size={15} aria-hidden />이력서는 저장하지 않습니다. 이름, 연락처, 개인 링크는 찾아서 가린 뒤 글을 Claude API로 보냅니다.</p>
           {error && <Failed error={error} />}
-          <button className="primary big-btn" disabled={finding}>모의지원 시작<ArrowRight size={20} aria-hidden /></button>
+          <button className="primary" disabled={finding}>모의지원 시작<ArrowRight size={20} aria-hidden /></button>
         </div>
-      </div>
     </form>
-
-    </>
   )
 }

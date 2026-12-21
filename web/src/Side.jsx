@@ -16,14 +16,14 @@ export default function Side({ page, go, analysis, total, boost, health, busy })
     <aside className="side">
       <button className="brand" onClick={() => go('upload')}>
         <img src="/mark.svg" alt="" width="38" height="38" />
-        <span><strong>대전 모의지원</strong><small>남아도 돼유?</small></span>
+        <strong>대전 모의지원</strong>
       </button>
       <div className="todo">
         <small>지금 할 일</small>
-        <b>{!analysis ? '이력서를 올리면 대전 회사마다 몇 칸인지 보여 드려요'
+        <b>{busy ? '이력서를 분석하고 있습니다' : !analysis ? '이력서를 올려 주세요'
           : boost ? <>{boost.name}부터 채워 보세요{boost.to > boost.from && <>. 안정·적정 회사가 {boost.from}곳에서 {boost.to}곳이 돼요</>}</>
           : '이 직무의 역량이 모두 있어요. 넣어 볼 회사를 골라 보세요'}</b>
-        {analysis && <button className="outline" onClick={() => go(boost ? 'plan' : 'results')}>{boost ? '채울 역량 보기' : '회사 찾기'}</button>}
+        {analysis && !busy && <button className="outline" onClick={() => go(boost ? 'plan' : 'results')}>{boost ? '채울 역량 보기' : '회사 찾기'}</button>}
       </div>
       <nav aria-label="주 메뉴">
         {MENU.map(([group, items]) => (

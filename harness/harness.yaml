@@ -1,32 +1,70 @@
-# 서비스 안 AI가 하는 일과 막는 일의 선언. 코드와 어긋나면 tests/test_harness.py가 실패한다.
+# 서비스 안 AI의 설계도. 누가 무엇을 하고, 무엇이 막고, 끊기면 어떻게 되는지.
+# 코드와 어긋나면 tests/test_harness.py가 실패한다. 읽는 순서와 그림은 harness/README.md.
 name: 대전 모의지원 하네스
-version: 0.1.0
+version: 0.2.0
 
 llm:
-  provider: claude                # 키가 없거나 호출이 실패하면 사전 방식(rule)으로 대신한다
+  provider: claude
   model: claude-sonnet-5-5        # 비교에서 이긴 쪽. 환경 변수 CLAUDE_MODEL이 우선
   candidates: [claude-sonnet-5-5, claude-opus-5-5]
   compare: scripts/compare_models.py   # 결과는 docs/모델비교_결과.json
+  only_door: server/ai.py         # Claude는 이 파일을 거쳐서만 부른다
+
+# 순서는 코드가 정한다. 에이전트끼리 서로 부르지 않고, AI가 다음 할 일을 고르지 않는다.
+orchestrator: {by: code, file: server/main.py}
 
 agents:
-  - {id: extract, name: 역량 찾기, card: agents/extract.md, code: server/extract.py, effort: medium, timeout_s: 25}
-  - {id: job,     name: 직무 찾기, card: agents/job.md,     code: server/search.py,  effort: low,    timeout_s: 8}
-  - {id: gap,     name: 보완 설명, card: agents/gap.md,     code: server/gap.py,     effort: low,    timeout_s: 25}
+  - id: extract
+    name: 역량 찾기
+    card: agents/extract.md
+    code: server/extract.py
+    effort: medium
+    timeout_s: 25                 # 한 번 부를 때
+    total_s: 30                   # 다시 묻는 시간까지 합쳐
+    reads: [가린 이력서 글, 직무의 요구 역량 이름]
+    writes: {found: "[{name, quote}]", projects: 수, interns: "[인용]", certs: "[이름]", awards: 수}
+    gates: [name, quote, count, empty]
+    fallback: {by: code, how: "역량 사전의 낱말을 그대로 찾는다", mode: rule}
+  - id: job
+    name: 직무 찾기
+    card: agents/job.md
+    code: server/search.py
+    effort: low
+    timeout_s: 8
+    total_s: 8
+    reads: [학생이 적은 희망 직무 한 줄, 직무 여덟 개의 이름과 요구 역량 이름]
+    writes: {jobs: "[직무 id] 최대 3개"}
+    gates: [job]
+    fallback: {by: code, how: "LangChain BM25 검색 순서를 쓴다"}
+  - id: gap
+    name: 보완 설명
+    card: agents/gap.md
+    code: server/gap.py
+    effort: low
+    timeout_s: 25
+    total_s: 25
+    reads: [코드가 계산한 칸과 구간, 강점의 인용, 부족한 역량과 공개 요건]
+    writes: {summary: 문장, strengths: "[{name, text}]", gaps: "[{name, text}]"}
+    gates: [number, wording]
+    fallback: {by: code, how: "정해 둔 문장을 쓴다. 칸과 순서는 그대로다", mode: rule}
 
-# by: ai 말고는 모두 코드가 한다. 순서는 코드가 정하고 AI는 바꾸지 않는다.
+# by: ai 말고는 모두 코드가 한다.
 flows:
   job:                            # POST /api/job · AI 1회
     - {step: 낱말이 가까운 직무 찾기, by: code, retriever: LangChain BM25, chosen_by: rag/run_autorag.py}
-    - {step: 직무 여덟 개 가운데 고르기, by: ai, agent: job, gate: job}   # 실패하면 위 순서를 쓴다
-  analyze:                        # POST /api/analyze · AI 1회
-    - {step: 역량과 인용 찾기, by: ai, agent: extract}
+    - {step: 직무 여덟 개 가운데 고르기, by: ai, agent: job, gate: job}
+  analyze:                        # POST /api/analyze · AI 1회, 거의 빈 답이면 2회
+    - {step: 이름과 연락처 가리기, by: code, file: server/private.py}
+    - {step: 역량과 인용 찾기, by: ai, agent: extract, gate: empty}
     - {step: 인용을 원문과 대조, by: code, gate: quote}
+    - {step: 인턴 횟수 세기, by: code, gate: count}
     - {step: 요구 역량에서 빠진 것 고르기, by: code}
   matches:                        # POST /api/matches, /api/company · AI 0회
     - {step: 내 점수, by: code}
     - {step: 회사 합격선, by: code}
     - {step: 칸과 구간, by: code}
     - {step: 예상 연봉과 조건 일치, by: code}
+    - {step: 맞는 회사가 적을 때 풀 조건 찾기, by: code}
   gap:                            # POST /api/gap · AI 1회
     - {step: 채우면 오르는 칸 계산, by: code}
     - {step: 설명 문장, by: ai, agent: gap}
@@ -34,7 +72,18 @@ flows:
 
 gates:
   job:     "직무 여덟 개의 이름만 받는다. 맞는 직무가 없으면 빈 목록을 준다"
-  quote:   "인용이 이력서에 그대로 있어야 한다(공백과 줄바꿈 무시). 없으면 역량을 버리고 dropped에 넣는다"
   name:    "그 직무의 요구 역량 목록에 있는 이름만 받는다"
+  quote:   "인용이 이력서에 그대로 있어야 한다(공백과 줄바꿈 무시). 없으면 역량 사전으로 원문 줄을 찾고, 그것도 없으면 역량을 버리고 dropped에 넣는다"
+  count:   "인턴 횟수는 AI가 옮긴 줄을 원문과 대조한 뒤 코드가 센다"
+  empty:   "사전으로도 보이는 역량을 셋 이상 놓쳤으면 한 번 더 묻고 많이 찾은 답을 쓴다"
   number:  "설명 문장의 숫자는 넘겨준 결과에 있는 숫자만 허용한다. 어기면 정해 둔 문장을 쓴다"
   wording: "policies/forbidden-phrases.json의 표현이 있으면 정해 둔 문장을 쓴다"
+
+# 끊겼을 때. 자세한 표는 policies/failure-policy.md
+failure:
+  policy: policies/failure-policy.md
+  retries: 3                      # 연결 끊김, 429, 5xx만. 키 오류와 못 쓰는 답은 다시 묻지 않는다
+  hourly_calls: 150               # 넘으면 AI를 부르지 않고 사전 방식
+  breaker: {after_failures: 2, rest_s: 60}   # 연달아 끊기면 쉬는 동안 기다리지 않고 바로 사전 방식
+  log: "고장 이름만 남긴다. 이력서 글은 남기지 않는다"
+  test: tests/test_ai_down.py

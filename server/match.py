@@ -72,7 +72,7 @@ def card(c, job_id, before, after, prefs, gu):
         hits.append({"id": p, "label": PREFS[p], "hit": hit, "why": why})
     keys = ("id", "name", "industry", "gu", "dong", "members", "size", "hires", "leaves", "net", "badges")
     return {
-        **{k: c[k] for k in keys}, "cells": n, "band": band(n), "cells_before": cells(before["total"], line, before["gate"]),
+        **{k: c[k] for k in keys}, "cells": n, "band": band(n), "line": line, "cells_before": cells(before["total"], line, before["gate"]),
         "salary": salary.estimate(c), "prefs": hits, "prefs_hit": sum(h["hit"] for h in hits),
     }
 
@@ -114,13 +114,14 @@ def relax(pool, prefs, gus, min_salary, must):
             out.append({"label": f"희망 연봉을 {lower:,}만 원으로 낮추기", "patch": {"min_salary": lower}, "count": count(gus, lower, must)})
     if must and prefs:
         out.append({"label": "조건은 정렬에만 쓰기", "patch": {"must": False}, "count": count(gus, min_salary, False)})
-    out = sorted((r for r in out if r["count"]), key=lambda r: -r["count"])
+    now = count(gus, min_salary, must)
+    out = sorted((r for r in out if r["count"] > now), key=lambda r: -r["count"])
     return out or [{"label": "조건 모두 풀기", "patch": {"gus": [], "min_salary": 0, "must": False}, "count": len(pool)}]
 
 
 def boost(job_id, have, exp, added, pool):
     """하나만 더 채웠을 때 안정·적정 회사가 가장 많이 늘어나는 역량. 늘지 않으면 내 점수가 가장 많이 오르는 역량."""
-    lines = [cut(job_id, c)[0] for c in pool]
+    lines = [x["line"] for x in pool]
 
     def good(names):
         s = score(job_id, names, exp)
@@ -151,5 +152,5 @@ def matches(job_id, have, exp, prefs, gu, added, sort, q, only="", gus=(), min_s
     return {
         "score": after, "pool": len(POOL[job_id]), "total": len(found), "bands": bands, "companies": shown[:60],
         "relax": relax(pool, prefs, gus, min_salary, must) if short else [], "near": near,
-        "boost": boost(job_id, have, exp, added, named),
+        "boost": boost(job_id, have, exp, added, found or pool),
     }

@@ -18,6 +18,7 @@ const wants = ({ prefs, gus, min_salary, must }) => ({ prefs, gus, min_salary, m
 
 // 메뉴마다 화면 제목 아래에 붙는 한 줄
 const HEAD = {
+  upload: 'AI가 이력서에서 근거를 찾고, 대전 회사마다 합격 기준선과 비교해 드립니다.',
   overview: '지금 이력서로 대전 회사에 넣으면 어떤지 모았습니다.',
   results: '위치, 연봉, 조건으로 거르고 회사를 누르면 이유와 보완할 점이 나옵니다.',
   pay: '희망 연봉에 닿는 대전 회사가 몇 곳인지, 회사마다 얼마쯤인지 봅니다.',
@@ -58,6 +59,7 @@ export default function App() {
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
   }, [])
+  const last = useRef(null) // 다시 분석할 때 쓴다. 이 화면을 닫으면 사라진다
   const working = Boolean(work)
   useEffect(() => { scrollTo(0, 0) }, [view, working])
   const go = (name, id) => {
@@ -87,6 +89,7 @@ export default function App() {
 
   async function start(input, job_id) {
     const id = ++run.current
+    last.current = [input, job_id]
     const live = patch => id === run.current && setWork(w => ({ ...w, ...patch }))
     setWork({ step: 0, error: '', retry: () => start(input, job_id) })
     try {
@@ -101,12 +104,10 @@ export default function App() {
         ...wants(cfg), added: [], sort: 'prefs', q: '',
       })
       live({ step: 4, total: first.pool })
-      await new Promise(r => setTimeout(r, 700)) // 마지막 단계의 결과를 읽을 틈
       if (id !== run.current) return
-      setCv(read); setAnalysis(found); setTotal(first.pool); setAdded([]); setSort('prefs'); setBand(''); setQ('')
+      setCv(read); setTotal(first.pool); setAdded([]); setSort('prefs'); setBand(''); setQ('')
       setMatches({ data: first, error: '', busy: false })
-      setWork(null)
-      go('overview')
+      live({ finish: () => { setAnalysis(found); setWork(null); go('overview') } })
     } catch (e) {
       live({ error: e.message })
     }
@@ -131,11 +132,11 @@ export default function App() {
           {!work && HEAD[name] && <div className="page-head"><h1>{LABEL[name]}</h1><p>{HEAD[name]}</p></div>}
           {bootError ? <Failed error={bootError} retry={boot} />
             : !options ? <Loading>불러오는 중입니다</Loading>
-            : work ? <Working work={work} cancel={() => { run.current++; setWork(null) }} />
+            : work ? <Working work={work} finish={work.finish} cancel={() => { run.current++; setWork(null) }} />
             : name === 'about' ? <About />
             : name === 'upload' ? <Upload {...{ options, cfg, setCfg, start }} />
-            : name === 'skills' ? <Skills {...{ cv, analysis }} total={total} next={() => go('results')} />
-            : name === 'overview' ? <Overview {...{ options, body, analysis, matches, toggle, go }} jobTotal={total} open={id => go('company', id)} showBand={b => { setBand(b); go('results') }} showGu={g => { setCfg({ ...cfg, gus: [g] }); go('results') }} />
+            : name === 'skills' ? <Skills {...{ cv, analysis }} total={total} next={() => go('results')} again={() => start(...last.current)} />
+            : name === 'overview' ? <Overview {...{ options, body, analysis, matches, toggle, go }} open={id => go('company', id)} showBand={b => { setBand(b); go('results') }} showGu={g => { setCfg({ ...cfg, gus: [g] }); go('results') }} />
             : name === 'pay' ? <Pay {...{ body, cfg, setCfg }} open={id => go('company', id)} />
             : name === 'plan' ? <Plan {...{ body, analysis, matches, added, toggle, go }} />
             : name === 'counsel' ? <Counsel {...{ cv, analysis }} companies={matches.data?.companies.slice(0, 5) ?? []} back={() => go('results')} />
