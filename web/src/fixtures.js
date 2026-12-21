@@ -32,7 +32,7 @@ const base = names.map((name, i) => {
     id: i + 1, name: `(주)${name}`, industry: i % 3 ? '응용 소프트웨어 개발 및 공급업' : '컴퓨터 시스템 통합 자문 및 구축 서비스업',
     gu: gus[i % 5], dong: '관평동', members, size: members >= 300 ? '300명 이상' : members >= 50 ? '50~299명' : '10~49명',
     hires: Math.max(net, 0) + 2, leaves: Math.max(net, 0) + 2 - net, net, line: 50 + members ** 0.5,
-    salary: i === 7 ? { low: null, high: null, avg: 7900, capped: true } : { low: mid * 0.88 | 0, high: mid * 1.12 | 0, avg: mid + 260, capped: false },
+    salary: i === 7 ? { low: null, high: null, avg: 7900, capped: true, note: '상한 도달 · 이보다 높을 수 있음' } : { low: mid * 0.88 | 0, high: mid * 1.12 | 0, avg: mid + 260, capped: false, note: '' },
     badges: [i % 4 === 2 && '코스닥 상장', i % 3 === 0 && '가족친화인증', i % 5 === 1 && '연구소기업'].filter(Boolean),
   }
 })
@@ -44,7 +44,7 @@ const scoreOf = have => {
 }
 const bandOf = c => c >= 8 ? '안정' : c >= 6 ? '적정' : c >= 4 ? '소신' : '도전'
 const cellsOf = (score, line) => Math.max(1, Math.min(score.gate ? 4 : 10, Math.round(5.5 + (score.total - line) / 5)))
-const why = { balance: '가족친화인증을 받았습니다', mood: '이번 달 퇴사 1.2%, 업종 평균보다 낮습니다', salary: '같은 업종 상위 30%입니다', growth: '이번 달 사람이 늘었습니다', stable: '업력 12년입니다', near: '고른 구에 있습니다' }
+const why = { balance: '가족친화인증을 받았습니다', mood: '10월 퇴사 1.2%, 업종 평균보다 낮습니다', salary: '같은 업종 상위 30%입니다', growth: '10월에 사람이 늘었습니다', stable: '업력 12년입니다', near: '고른 구에 있습니다' }
 const labels = { balance: '칼퇴·워라밸', mood: '분위기', salary: '연봉', growth: '성장 중', stable: '안정', near: '집 가까움' }
 const rate = (c, body) => {
   const now = scoreOf([...body.have, ...(body.added || [])]), before = scoreOf(body.have)
@@ -84,9 +84,9 @@ const routes = {
       cut: { line: +c.line.toFixed(1), mine: scoreOf(have).total, factors: [
         { label: '회사 규모', level: 0.62, text: `${c.members}명, 대전 같은 직무 회사 중 상위 12%` },
         { label: '추정 연봉', level: 0.48, text: '같은 업종에서 가운데쯤입니다' },
-        { label: '이번 달 채용', level: 0.3, text: `${c.hires}명 입사, 전체 인원의 ${(c.hires / c.members * 100).toFixed(1)}%` }] },
+        { label: '채용 문', level: 0.3, text: `${c.hires}명 입사, 전체 인원의 ${(c.hires / c.members * 100).toFixed(1)}%` }] },
       salary_basis: { text: `회사 평균 ${c.salary.avg.toLocaleString()}만 원(추정)을 대전 같은 규모 회사와 비교해 신입 기준값에 반영했습니다.`, formula: '고지금액 ÷ 가입자 ÷ 9.5% × 12', baseline: 3595, baseline_label: '30~299명 신입 평균(2023년 전국, 경총)' },
-      signals: [{ label: '이번 달 입사', value: `${c.hires}명` }, { label: '이번 달 퇴사', value: `${c.leaves}명` }, { label: '업력', value: '12.4년' }, { label: '전체 인원', value: `${c.members}명` }],
+      signals: [{ label: '2026년 10월 입사', value: `${c.hires}명` }, { label: '2026년 10월 퇴사', value: `${c.leaves}명` }, { label: '업력', value: '12.4년' }, { label: '전체 인원', value: `${c.members}명` }],
       passers: { sample: true, n: 24, group: '백엔드·웹 개발 예시 표본', bars: all.slice(0, 9).map((s, i) => ({ name: s.name, rate: [0.96, 0.88, 0.83, 0.79, 0.46, 0.42, 0.54, 0.83, 0.58][i], mine: have.includes(s.name) })) },
       search_url: 'https://www.saramin.co.kr/', sources: [{ label: '국민연금 가입 사업장 내역 2026년 10월', url: 'https://www.data.go.kr/data/15083277/fileData.do' }, { label: 'KRX 상장법인목록', url: 'https://kind.krx.co.kr/' }],
     }

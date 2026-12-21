@@ -19,7 +19,7 @@ export default function Skills({ cv, analysis, total, next }) {
           <h1>이력서에서 역량 {skills.length}개를 찾았습니다</h1>
           <p className="meta"><span>{job.name}</span><span className="tag">{mode === 'ai' ? 'AI 분석' : '사전 방식'}</span>{cv.sample && <span className="tag est">가상 인물</span>}</p>
         </div>
-        <button className="primary" onClick={next}>{total != null ? `대전 회사 ${total}곳 보기` : '대전 회사 보기'}<ArrowRight size={18} aria-hidden /></button>
+        <button className="primary" onClick={next}>대전 회사 {total}곳 보기<ArrowRight size={18} aria-hidden /></button>
       </div>
 
       <div className="split skills">
@@ -51,7 +51,7 @@ export default function Skills({ cv, analysis, total, next }) {
                 <h3>{skill.name}의 근거</h3>
                 {skill.evidence.map(e => (
                   <button key={`${e.n}${e.quote}`} className="quote" onClick={() => setPick({ name: skill.name, n: e.n })}>
-                    <span>{e.quote}</span><small>{pageOf(e.n)}쪽 {e.n}번째 줄</small>
+                    <span>{e.quote}</span><small>{pageOf(e.n)}쪽 · {e.n}번째 줄</small>
                   </button>
                 ))}
               </div>

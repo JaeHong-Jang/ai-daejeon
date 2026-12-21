@@ -110,7 +110,7 @@ export default function Upload({ options, health, cfg, setCfg, start }) {
             <div className="found" aria-live="polite">
               {found.map(j => (
                 <button type="button" key={j.id} className="chip-btn" aria-pressed={cfg.job_id === j.id} onClick={() => setCfg({ ...cfg, job_id: j.id })}>
-                  {j.name}{j.why && <small>{j.why}</small>}
+                  {j.name}{j.why && j.why !== j.name && <small>{j.why}</small>}
                 </button>
               ))}
             </div>

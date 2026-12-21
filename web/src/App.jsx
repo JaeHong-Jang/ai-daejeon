@@ -21,6 +21,7 @@ export default function App() {
   const [band, setBand] = useState('')
   const [q, setQ] = useState('')
   const [matches, setMatches] = useState({ data: null, error: '', busy: false })
+  const [total, setTotal] = useState(null) // 검색과 상관없는 이 직무의 회사 수
   const [tick, setTick] = useState(0)
   const seq = useRef(0)
   const run = useRef(0)
@@ -39,7 +40,8 @@ export default function App() {
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
   }, [])
-  useEffect(() => { scrollTo(0, 0) }, [view])
+  const working = Boolean(work)
+  useEffect(() => { scrollTo(0, 0) }, [view, working])
   const go = (name, id) => {
     const next = { name, id }
     history.pushState(next, '')
@@ -83,7 +85,7 @@ export default function App() {
       live({ step: 4, total: first.total })
       await new Promise(r => setTimeout(r, 700)) // 마지막 단계의 결과를 읽을 틈
       if (id !== run.current) return
-      setCv(read); setAnalysis(found); setAdded([]); setSort('prefs'); setBand(''); setQ('')
+      setCv(read); setAnalysis(found); setTotal(first.total); setAdded([]); setSort('prefs'); setBand(''); setQ('')
       setMatches({ data: first, error: '', busy: false })
       setWork(null)
       go('skills')
@@ -120,8 +122,8 @@ export default function App() {
           : !options ? <Loading>불러오는 중입니다</Loading>
           : work ? <Working work={work} cancel={() => { run.current++; setWork(null) }} />
           : name === 'upload' ? <Upload {...{ options, health, cfg, setCfg, start }} />
-          : name === 'skills' ? <Skills {...{ cv, analysis }} total={matches.data?.total} next={() => go('results')} />
-          : name === 'results' ? <Results {...{ options, analysis, matches, cfg, setCfg, sort, setSort, band, setBand, q, setQ, added, toggle }} retry={() => setTick(t => t + 1)} open={id => go('company', id)} />
+          : name === 'skills' ? <Skills {...{ cv, analysis }} total={total} next={() => go('results')} />
+          : name === 'results' ? <Results {...{ options, analysis, matches, jobTotal: total, cfg, setCfg, sort, setSort, band, setBand, q, setQ, added, toggle }} retry={() => setTick(t => t + 1)} open={id => go('company', id)} />
           : <Company key={view.id} id={view.id} {...{ body, analysis, added, toggle }} back={() => go('results')} />}
       </main>
       <footer>

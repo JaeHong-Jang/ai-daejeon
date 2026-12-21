@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { CircleAlert, ExternalLink, LoaderCircle, MapPin, Moon, ShieldCheck, Smile, TrendingUp, Wallet } from 'lucide-react'
 
 export const won = n => n.toLocaleString('ko-KR')
+export const tidy = name => name.normalize('NFKC') // 원자료의 （주）, ㈜를 (주)로
 export const BANDS = ['안정', '적정', '소신', '도전']
 const PREF_ICON = { balance: Moon, mood: Smile, salary: Wallet, growth: TrendingUp, stable: ShieldCheck, near: MapPin }
 
@@ -70,7 +71,7 @@ export function PrefPicker({ options, cfg, setCfg }) {
 }
 
 export function Salary({ salary }) {
-  if (salary.capped) return <span className="salary"><b>상한 도달</b><small>이보다 높을 수 있음</small></span>
+  if (salary.low == null) return <span className="salary note-only">{salary.note}</span>
   return <span className="salary"><b>{won(salary.low)}만~{won(salary.high)}만 원</b><em className="tag est">추정</em></span>
 }
 
