@@ -517,3 +517,7 @@ thead th{font-size:14px;font-weight:500;color:var(--muted);text-align:left;white
 }
 @media print{.side,.bar,footer{display:none}.app{display:block}main{padding:0;max-width:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(min-width:681px) and (max-width:1420px){
+ .firms:not(.short) tbody th{min-width:200px}
+ .firms:not(.short) .cells small{white-space:normal;max-width:130px}
+}

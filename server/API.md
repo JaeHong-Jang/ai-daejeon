@@ -35,7 +35,7 @@
 
 ## POST /api/matches
 요청: `{"job_id":"backend_web","have":["REST API"],"experience":{...},"prefs":["growth","near"],"gu":"유성구","added":["SQL"],"sort":"cells","q":""}`
-`sort`: cells(칸 높은 순) | salary | prefs | growth. `added`: "채웠다면" 체크한 역량. `q`: 회사 이름 검색. `band`: "안정" 등을 주면 그 구간만(건수 `bands`는 전체 기준).
+`prefs`: 개수 제한 없음, 비워도 된다. `sort`: cells(칸 높은 순) | salary | prefs | growth. `added`: "채웠다면" 체크한 역량. `q`: 회사 이름 검색. `band`: "안정" 등을 주면 그 구간만(건수 `bands`는 전체 기준).
 거르기: `gus`(["유성구","서구"], 비우면 대전 전체), `min_salary`(희망 연봉, 만 원. 공시 초임이나 추정 범위의 위쪽이 이 값 이상인 회사만), `must`(true면 `prefs`를 모두 만족하는 회사만).
 ```json
 {"score":{"total":67.8,"required":61.5,"preferred":55.6,"experience":100,"certs":80,"gate":false},

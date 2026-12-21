@@ -42,7 +42,7 @@ class Ask(BaseModel):
     job_id: str
     have: list[str] = []
     experience: Experience = Experience()
-    prefs: list[Literal["balance", "mood", "salary", "growth", "stable", "near"]] = Field([], max_length=3)
+    prefs: list[Literal["balance", "mood", "salary", "growth", "stable", "near"]] = Field([], max_length=6)
     gu: str = ""
     gus: list[str] = Field([], max_length=5)
     min_salary: int = Field(0, ge=0, le=20000)

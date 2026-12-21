@@ -76,13 +76,13 @@ export function PrefPicker({ options, cfg, setCfg }) {
         <small>예상 범위의 위쪽 기준</small>
       </label>
       <div>
-        <h3>회사 조건 <small>{prefs.length} / 3</small></h3>
-        <div className="chips" role="group" aria-label="원하는 회사 조건, 3개까지">
+        <h3>회사 조건 <small>고르고 싶은 만큼</small></h3>
+        <div className="chips" role="group" aria-label="원하는 회사 조건">
           {options.prefs.filter(p => p.id !== 'near').map(({ id, label }) => {
             const Icon = PREF_ICON[id] ?? ShieldCheck
             const on = prefs.includes(id)
             return (
-              <button key={id} type="button" className="chip-btn" aria-pressed={on} disabled={!on && prefs.length >= 3} onClick={() => flip('prefs', id)}>
+              <button key={id} type="button" className="chip-btn" aria-pressed={on} onClick={() => flip('prefs', id)}>
                 <Icon size={15} aria-hidden />{label}
               </button>
             )
