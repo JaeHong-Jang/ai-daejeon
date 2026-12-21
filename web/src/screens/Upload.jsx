@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, FileText, Lock, Search, Upload as UploadIcon, UserRound, X } from 'lucide-react'
+import { ArrowRight, FileText, Lock, Play, Search, Upload as UploadIcon, X } from 'lucide-react'
 import { api } from '../api.js'
 import { Failed, PrefPicker, SectionHead } from '../parts.jsx'
 
 const TYPES = ['pdf', 'docx', 'txt', 'md']
 
 export default function Upload({ options, cfg, setCfg, start }) {
-  const [input, setInput] = useState(null) // { file } | { sample }
+  const [input, setInput] = useState(null) // { file }
   const [pasting, setPasting] = useState(false)
   const [text, setText] = useState('')
   const [over, setOver] = useState(false)
@@ -23,10 +23,8 @@ export default function Upload({ options, cfg, setCfg, start }) {
     if (file.size > 5 * 1024 * 1024) return setError('5MB보다 작은 파일을 올려 주세요.')
     setError(''); setPasting(false); setInput({ file })
   }
-  const sample = s => {
-    setError(''); setPasting(false); setFound([]); setWish(''); setAsked('')
-    setInput({ sample: s.id }); setCfg({ ...cfg, job_id: s.job_id })
-  }
+  // 예시는 누르면 바로 시작한다. 고른 위치, 연봉, 조건은 함께 적용된다
+  const sample = s => { setCfg({ ...cfg, job_id: s.job_id }); start({ sample: s.id }, s.job_id) }
   async function findJob() {
     if (!wish.trim()) return cfg.job_id
     setFinding(true); setError('')
@@ -45,7 +43,7 @@ export default function Upload({ options, cfg, setCfg, start }) {
   async function submit(e) {
     e.preventDefault()
     const cv = pasting ? (text.trim() && { text: text.trim() }) : input
-    if (!cv) return setError(pasting ? '이력서 글을 붙여 넣어 주세요.' : '이력서를 올리거나 예시 이력서를 골라 주세요.')
+    if (!cv) return setError(pasting ? '이력서 글을 붙여 넣어 주세요.' : '이력서를 올려 주세요. 없으면 위의 예시로 바로 해 볼 수 있습니다.')
     const job = wish !== asked ? await findJob() : cfg.job_id
     if (!job) return !wish && setError('희망 직무를 골라 주세요.')
     start(cv, job)
@@ -53,7 +51,15 @@ export default function Upload({ options, cfg, setCfg, start }) {
 
   return (
     <form onSubmit={submit} className="upload" noValidate>
-        <section className="card pad" aria-labelledby="h-cv">
+        <section className="card try" aria-labelledby="h-try">
+          <div><h2 id="h-try">이력서가 없어도 바로 해 볼 수 있습니다</h2><p>누르면 그 이력서로 모의지원이 시작됩니다.</p></div>
+          <div className="samples">
+            {options.samples.map(s => s.id === 'maker'
+              ? <button type="button" key={s.id} className="sample maker" onClick={() => sample(s)}><Play size={17} aria-hidden /><span>{s.title}로 테스트 해보기<small>실제 이력서, 이름과 연락처는 가렸습니다</small></span></button>
+              : <button type="button" key={s.id} className="sample" onClick={() => sample(s)}><Play size={17} aria-hidden /><span>{s.title.replace(/ \(.*/, '')}<small>가상 인물</small></span></button>)}
+          </div>
+        </section>
+        <section className="card pad cv-in" aria-labelledby="h-cv">
           <SectionHead id="h-cv" title="1. 이력서" />
           {pasting ? (
             <div className="paste">
@@ -77,18 +83,12 @@ export default function Upload({ options, cfg, setCfg, start }) {
           )}
           <input ref={picker} type="file" hidden accept=".pdf,.docx,.txt,.md" onChange={e => { take(e.target.files[0]); e.target.value = '' }} />
           <button type="button" className="link paste-toggle" onClick={() => { setPasting(!pasting); setError('') }}>{pasting ? '파일로 올리기' : '글로 붙여 넣기'}</button>
-          <h3>이력서가 없다면 예시로 보기</h3>
-          <div className="samples">
-            {options.samples.map(s => (
-              <button type="button" key={s.id} className="sample" aria-pressed={!pasting && input?.sample === s.id} onClick={() => sample(s)}>
-                <UserRound size={18} aria-hidden /><span>{s.title}</span>
-              </button>
-            ))}
-          </div>
         </section>
 
+        <div className="stack">
         <section className="card pad" aria-labelledby="h-job">
           <SectionHead id="h-job" title="2. 희망 직무" />
+          <div className="job-fields">
           <label className="field">하고 싶은 일을 적으면 직무를 찾아 드립니다
             <span className="with-btn">
               <input value={wish} placeholder="예: 서버 개발하고 싶어요" onChange={e => setWish(e.target.value)}
@@ -96,6 +96,13 @@ export default function Upload({ options, cfg, setCfg, start }) {
               <button type="button" className="outline" disabled={finding || !wish.trim()} onClick={findJob}><Search size={15} aria-hidden />{finding ? '찾는 중' : '직무 찾기'}</button>
             </span>
           </label>
+          <label className="field">직접 고르기
+            <select value={cfg.job_id} onChange={e => setCfg({ ...cfg, job_id: e.target.value })}>
+              <option value="" disabled>직무를 골라 주세요</option>
+              {options.jobs.map(j => <option key={j.id} value={j.id}>{j.name}</option>)}
+            </select>
+          </label>
+          </div>
           {found.length > 0 && (
             <div className="found" aria-live="polite">
               {found.map(j => (
@@ -105,18 +112,13 @@ export default function Upload({ options, cfg, setCfg, start }) {
               ))}
             </div>
           )}
-          <label className="field">직접 고르기
-            <select value={cfg.job_id} onChange={e => setCfg({ ...cfg, job_id: e.target.value })}>
-              <option value="" disabled>직무를 골라 주세요</option>
-              {options.jobs.map(j => <option key={j.id} value={j.id}>{j.name}</option>)}
-            </select>
-          </label>
         </section>
 
         <section className="card pad" aria-labelledby="h-want">
           <SectionHead id="h-want" title="3. 원하는 회사" note="건너뛰어도 됩니다" />
           <PrefPicker {...{ options, cfg, setCfg }} />
         </section>
+        </div>
         <div className="submit">
           <p className="lock"><Lock size={15} aria-hidden />이력서는 저장하지 않습니다. 이름, 연락처, 개인 링크는 찾아서 가린 뒤 글을 Claude API로 보냅니다.</p>
           {error && <Failed error={error} />}

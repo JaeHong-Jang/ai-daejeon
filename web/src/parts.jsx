@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CircleAlert, ExternalLink, LoaderCircle, Moon, ShieldCheck, Smile, TrendingUp, Wallet } from 'lucide-react'
+import { CircleAlert, ExternalLink, GraduationCap, LoaderCircle, Moon, ShieldCheck, Smile, TrendingUp, Wallet } from 'lucide-react'
 
 export const won = n => n.toLocaleString('ko-KR')
 export const tidy = name => name.normalize('NFKC') // 원자료의 （주）, ㈜를 (주)로
-export const BANDS = ['안정', '적정', '소신', '도전']
+export const BANDS = ['안정', '적정', '소신', '도전', '위험'] // 8~10, 6~7, 4~5, 2~3, 1칸
 const PREF_ICON = { balance: Moon, mood: Smile, salary: Wallet, growth: TrendingUp, stable: ShieldCheck }
 
 // before 다음 칸부터 cells까지는 "채웠다면"으로 오른 칸이라 다른 색으로 칠한다.
@@ -41,7 +41,20 @@ export const SourceLink = ({ url, children = '요건 원문' }) => url
   ? <a className="link" href={url} target="_blank" rel="noreferrer">{children}<ExternalLink size={13} aria-hidden /><span className="sr">(새 창)</span></a>
   : <span className="muted">원문 확인 필요</span>
 
-export const PAY = [0, 2600, 2800, 3000, 3200, 3500, 4000]
+// 역량을 채울 때 볼 강의. 사람이 열어 확인한 주소만 서버가 붙여 준다.
+const KIND = { 강의: '무료 강의', 시험: '시험 안내', 누리집: '누리집' }
+export function Courses({ of: { courses, course } }) {
+  const list = courses ?? (course ? [course] : [])
+  return list.length > 0 && (
+    <p className="courses">{list.map(c => (
+      <a key={c.url} href={c.url} target="_blank" rel="noreferrer">
+        <GraduationCap size={17} aria-hidden /><span><small>{KIND[c.kind] ?? '강의'}</small>{c.title}<small>{c.provider ?? c.by}</small></span><ExternalLink size={13} aria-hidden /><span className="sr">(새 창)</span>
+      </a>
+    ))}</p>
+  )
+}
+
+export const PAY = [0, 2400, 2600, 2800, 3000, 3200, 3500, 4000, 4500, 5000, 5500, 6000, 7000]
 
 export function PrefPicker({ options, cfg, setCfg }) {
   const { prefs, gus, min_salary, must } = cfg

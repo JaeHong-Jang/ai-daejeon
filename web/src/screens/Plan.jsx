@@ -1,6 +1,6 @@
 import { Check, Plus } from 'lucide-react'
 import { useCounts } from '../api.js'
-import { SourceLink } from '../parts.jsx'
+import { Courses, SourceLink } from '../parts.jsx'
 
 export default function Plan({ body, analysis, matches, added, toggle, go }) {
   const { missing } = analysis
@@ -25,7 +25,7 @@ export default function Plan({ body, analysis, matches, added, toggle, go }) {
             const on = added.includes(m.name)
             return (
               <li key={m.name} className={on ? 'on' : ''}>
-                <div><h3>{m.name} <span className="tag miss">{m.group === 'required' ? '필수' : '우대'}</span></h3><p>{m.source_url ? <>{m.requirement} <SourceLink url={m.source_url} /></> : '공고에서 자주 보이지만 아직 원문을 확인하지 못한 요건입니다.'}</p></div>
+                <div><h3>{m.name} <span className="tag miss">{m.group === 'required' ? '필수' : '우대'}</span></h3><p>{m.source_url ? <>{m.requirement} <SourceLink url={m.source_url} /></> : '공고에서 자주 보이지만 아직 원문을 확인하지 못한 요건입니다.'}</p><Courses of={m} /></div>
                 <div className="plan-gain"><p>{counts && (m.to > now ? <>안정·적정 {now}곳 → <b>{m.to}곳</b></> : '하나만으로는 그대로')}</p></div>
                 <button className={on ? 'filled' : 'outline'} aria-pressed={on} onClick={() => toggle(m.name)}>{on ? <Check size={16} aria-hidden /> : <Plus size={16} aria-hidden />}{on ? '채웠다면' : '채워 보기'}</button>
               </li>

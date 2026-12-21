@@ -28,7 +28,7 @@ export default function Results({ options, matches, cfg, setCfg, sort, setSort, 
           <div className="band-legend" role="group" aria-label="구간만 보기">
             <button aria-pressed={!band} onClick={() => setBand('')}>전체<b>{total}</b></button>
             {BANDS.map(b => (
-              <button key={b} data-band={b} aria-pressed={band === b} disabled={!bands[b] && band !== b} onClick={() => setBand(band === b ? '' : b)}>{b}<b>{bands[b] ?? 0}</b></button>
+              <button key={b} data-band={b} aria-pressed={band === b} disabled={!bands[b] && band !== b} onClick={() => setBand(band === b ? '' : b)}><i data-band={b} aria-hidden />{b}<b>{bands[b] ?? 0}</b></button>
             ))}
           </div>
           <div className="seg" role="group" aria-label="정렬">

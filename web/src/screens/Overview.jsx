@@ -15,7 +15,7 @@ export default function Overview({ options, body, analysis, matches, jobTotal, g
     <div className="stack">
       <div className="page-head">
         <h1>{score.gate ? '필수 역량을 절반 이상 채우면 넣어 볼 회사가 생깁니다' : `${added ? '채웠다면 ' : ''}대전 회사 ${total}곳 중 ${good}곳의 기준선을 넘었습니다`}</h1>
-        <p>{score.gate ? '필수 역량이 절반이 안 되면 어느 회사든 4칸까지만 나옵니다.' : '기준선을 넘은 회사가 안정·적정, 못 넘은 회사가 소신·도전입니다. 기준선은 회사마다 다른 추정 점수입니다.'}</p>
+        <p>{score.gate ? '필수 역량이 절반이 안 되면 어느 회사든 4칸까지만 나옵니다.' : '기준선을 넘은 회사가 안정·적정, 못 넘은 회사가 소신·도전·위험입니다. 기준선은 회사마다 다른 추정 점수입니다.'}</p>
       </div>
       <section className="kpis" aria-label="요약">
         <button className="kpi" onClick={() => go('about')}><h3>내 점수</h3><p className="num">{Math.round(score.total)}<small>점</small></p><p>{score.gate ? '필수 역량이 절반이 안 돼 최대 4칸' : `${analysis.job.name}, 100점 만점`}</p></button>
@@ -43,7 +43,7 @@ export default function Overview({ options, body, analysis, matches, jobTotal, g
             })}
           </svg>
           <div className="band-legend" role="group" aria-label="구간별 회사 보기">
-            {BANDS.map(b => <button key={b} disabled={!bands[b]} onClick={() => showBand(b)}>{b}<b>{bands[b]}</b></button>)}
+            {BANDS.map(b => <button key={b} disabled={!bands[b]} onClick={() => showBand(b)}><i data-band={b} aria-hidden />{b}<b>{bands[b] ?? 0}</b></button>)}
           </div>
         </section>
       </div>

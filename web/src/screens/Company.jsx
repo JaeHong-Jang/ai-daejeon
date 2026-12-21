@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, ExternalLink, Plus } from 'lucide-react'
 import { api } from '../api.js'
-import { BandTag, Failed, Loading, Meter, Notice, SectionHead, SourceLink, tidy, won } from '../parts.jsx'
+import { BandTag, Failed, Courses, Loading, Meter, Notice, SectionHead, SourceLink, tidy, won } from '../parts.jsx'
 
 const Writing = ({ children }) => <p className="writing">{children}</p>
-const SCALE = [['도전', 3], ['소신', 2], ['적정', 2], ['안정', 3]]
+const SCALE = [['위험', 1], ['도전', 2], ['소신', 2], ['적정', 2], ['안정', 3]]
 
 export default function Company({ id, body, analysis, added, toggle, back }) {
   const [co, setCo] = useState(null)
@@ -91,7 +91,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
               {up > 0 && <em>+{up}칸</em>}
             </p>
             <Meter cells={cells} before={before} band={band} size="large" />
-            <div className="scale" aria-hidden>{SCALE.map(([b, n]) => <span key={b} className={b === band ? 'on' : ''} style={{ gridColumn: `span ${n}` }}>{b}</span>)}</div>
+            <div className="scale" aria-hidden>{SCALE.map(([b, n]) => <span key={b} data-band={b} className={b === band ? 'on' : ''} style={{ gridColumn: `span ${n}` }}>{b}</span>)}</div>
             <p className="board-note">{added.length ? `채웠다면: ${added.join(', ')} · 내 점수 ${cut.mine}점` : '보완할 점을 체크하면 칸이 바로 다시 계산됩니다'}</p>
           </section>
 
@@ -124,6 +124,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
                   </div>
                   {g.action ? <p>{g.action}</p> : !gapError && <Writing>다음 행동을 쓰는 중입니다</Writing>}
                   {g.source_url && <blockquote>{g.requirement} <SourceLink url={g.source_url} /></blockquote>}
+                  <Courses of={g} />
                   <label className="fill">
                     <input type="checkbox" checked={on} onChange={() => toggle(g.name)} />
                     <span className="box" aria-hidden>{on ? <Check size={15} /> : <Plus size={15} />}</span>
@@ -137,7 +138,6 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
       </div>
 
       <div className="split even">
-        <div className="stack">
           <section className="card pad" aria-labelledby="h-cut">
             <SectionHead id="h-cut" title="왜 이 칸인가" note="모의 기준선" />
             <div className="versus">
@@ -173,9 +173,7 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
             <p>{basis.text}</p>
             <details><summary>계산식 보기</summary><p className="formula">{basis.formula}</p></details>
           </section>
-        </div>
 
-        <div className="stack">
           <section className="card pad" aria-labelledby="h-sig">
             <SectionHead id="h-sig" title="회사 신호" />
             <dl className="facts">{co.signals.map(s => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
@@ -186,14 +184,10 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
 
           <section className="card pad" aria-labelledby="h-pass">
             <SectionHead id="h-pass" title="합격자와 비교하면" />
-            <p className="sample-note">예시 표본 {passers.n}명 · 실제 합격자 아님</p>
-            <table className="plain-table">
-              <thead><tr><th scope="col">역량</th><th scope="col">표본에서</th><th scope="col">나</th></tr></thead>
-              <tbody>{passers.bars.map(b => <tr key={b.name}><th scope="row">{b.name}</th><td>{Math.round(b.rate * 100)}%</td><td className={b.mine ? 'has' : ''}>{b.mine ? '있음' : '없음'}</td></tr>)}</tbody>
-            </table>
+            <p className="sample-note">예시 표본 {passers.n}명 가운데 가진 비율과 내 이력서. 실제 합격자가 아닙니다</p>
+            <ul className="pass">{passers.bars.map(b => <li key={b.name}><span>{b.name}</span><small>{Math.round(b.rate * 100)}%</small><b className={b.mine ? 'has' : ''}>{b.mine ? '있음' : '없음'}</b></li>)}</ul>
             <p className="muted">실제 합격자 자료가 모이면 이 표본을 바꿉니다. 칸 계산에는 쓰지 않았습니다.</p>
           </section>
-        </div>
       </div>
 
       <p className="sources">출처 {co.sources.map(s => <SourceLink key={s.label} url={s.url}>{s.label}</SourceLink>)}</p>
