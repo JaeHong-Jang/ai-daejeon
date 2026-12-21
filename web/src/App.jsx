@@ -62,6 +62,8 @@ export default function App() {
   const last = useRef(null) // 다시 분석할 때 쓴다. 이 화면을 닫으면 사라진다
   const working = Boolean(work)
   useEffect(() => { scrollTo(0, 0) }, [view, working])
+  // 이름 검색과 구간은 회사 찾기 안에서만 쓴다. 다른 메뉴의 숫자까지 줄이지 않는다
+  useEffect(() => { if (view.name !== 'results' && view.name !== 'company') { setBand(''); setQ('') } }, [view.name])
   const go = (name, id) => {
     const next = { name, id }
     history.pushState(next, '')

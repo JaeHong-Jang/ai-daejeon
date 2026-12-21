@@ -46,3 +46,7 @@ def test_line_tells_same_cells_apart(api):
     assert len(top) > 5 and len({c["line"] for c in top}) > 5
     c = top[0]
     assert api.post("/api/company", json={**BODY, "id": c["id"]}).json()["cut"]["line"] == c["line"]
+
+
+def test_boost_ignores_name_search(api):
+    assert ask(api, q="플랜아이")["boost"] == ask(api)["boost"]

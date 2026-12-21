@@ -136,10 +136,10 @@ def boost(job_id, have, exp, added, pool):
 
 def matches(job_id, have, exp, prefs, gu, added, sort, q, only="", gus=(), min_salary=0, must=False):
     before, after = score(job_id, have, exp), score(job_id, [*have, *added], exp)
-    named = [c for c in POOL[job_id] if q.strip().lower() in c["name"].lower()]
-    pool = [{**card(c, job_id, before, after, prefs, gu), "reach": salary.reach(c)} for c in named]
-    pool.sort(key=SORTS[sort])
-    found = [x for x in pool if not misses(x, gus, min_salary, must)]
+    every = [{**card(c, job_id, before, after, prefs, gu), "reach": salary.reach(c)} for c in POOL[job_id]]
+    every.sort(key=SORTS[sort])
+    fits = [x for x in every if not misses(x, gus, min_salary, must)]
+    pool, found = ([x for x in part if q.strip().lower() in x["name"].lower()] for part in (every, fits))
     bands = {b: 0 for b in ("안정", "적정", "소신", "도전")}
     for x in found:
         bands[x["band"]] += 1
@@ -152,5 +152,5 @@ def matches(job_id, have, exp, prefs, gu, added, sort, q, only="", gus=(), min_s
     return {
         "score": after, "pool": len(POOL[job_id]), "total": len(found), "bands": bands, "companies": shown[:60],
         "relax": relax(pool, prefs, gus, min_salary, must) if short else [], "near": near,
-        "boost": boost(job_id, have, exp, added, found or pool),
+        "boost": boost(job_id, have, exp, added, fits or every),
     }
