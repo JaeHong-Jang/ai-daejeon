@@ -393,6 +393,9 @@ thead th{font-size:14px;font-weight:550;color:var(--muted);text-align:left;white
  .filters .prefs>div:last-child{grid-column:1/-1}
  .firms.short small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
 }
+@media(max-width:1340px){
+ .split.wide{grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:1020px){
  .app{display:block}
  .side{height:auto;z-index:4;padding:12px 0 8px;border-right:0;border-bottom:1px solid var(--line)}

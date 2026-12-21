@@ -12,7 +12,7 @@ KNOWN = re.compile(
 SURNAMES = "김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구민나진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용"
 TITLE = re.compile(r"이력서|자기소개서|경력기술서|포트폴리오|curriculum vitae|r[eé]sum[eé]|\bcv\b", re.I)
 JOB = re.compile(r"신입|경력|백엔드|프론트|지원|인턴|전공|학년|engineer|developer|scientist|analyst|designer|student|university|backend|frontend|data|software|web", re.I)
-LABEL = re.compile(r"^\W*(?:이름|성명|name)\s*[:：]?\s+([가-힣]{2,4}(?![가-힣])|[A-Z][a-z]+(?:[ -][A-Z][a-z]+){1,2})", re.I)
+LABEL = re.compile(r"^\W*(?:이름|성명|name)\s*[:：]?\s+([가-힣]{3,4}(?![가-힣])|[가-힣]{2}(?![가-힣]| [가-힣]{2,}\s*$)|[가-힣](?: [가-힣]){1,3}(?![가-힣])|[A-Z][a-z]+(?:[ -][A-Z][a-z]+){1,2})", re.I)
 
 
 def _names(texts):

@@ -53,7 +53,7 @@ def test_name_and_links_are_hidden(top):
     assert "123" not in out[2] and "2001" not in out[2] and "2024.03~2024.06" in out[2]
 
 
-@pytest.mark.parametrize("text", ["백엔드 개발자", "Software Engineer", "정보통신 과제를 이수했습니다", "IP 주소 관리", "정확도 0.92, 요청 1200건"])
+@pytest.mark.parametrize("text", ["백엔드 개발자", "Software Engineer", "정보통신 과제를 이수했습니다", "IP 주소 관리", "정확도 0.92, 요청 1200건", "이름: 정보 처리", "이름: 데이터 분석"])
 def test_ordinary_text_is_not_hidden(text):
     assert private.hide_all([text]) == [text]
 
@@ -75,3 +75,7 @@ def test_missed_intern_and_certs_are_found_by_code(monkeypatch):
     assert r["interns"] == 1 and r["certs"] == ["SQLD"]
     r = answer(monkeypatch, lines_of("2025년 하반기 인턴 지원 예정", "정보처리기사 필기 시험을 준비하고 있으며 2025년에 응시할 예정"))
     assert r["interns"] == 0 and r["certs"] == []
+
+
+def test_spaced_name_in_label_is_hidden():
+    assert private.hide_all(["이력서", "이름: 박 서 연", "박서연은 서버를 만들었습니다"]) == ["이력서", "이름: ○ ○ ○", "○○○은 서버를 만들었습니다"]
