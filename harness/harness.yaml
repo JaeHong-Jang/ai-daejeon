@@ -9,13 +9,15 @@ llm:
   compare: scripts/compare_models.py   # 결과는 docs/모델비교_결과.json
 
 agents:
-  - {id: extract, name: 역량 찾기, card: agents/extract.md, code: server/extract.py, effort: medium, timeout_s: 45}
+  - {id: extract, name: 역량 찾기, card: agents/extract.md, code: server/extract.py, effort: medium, timeout_s: 25}
+  - {id: job,     name: 직무 찾기, card: agents/job.md,     code: server/search.py,  effort: low,    timeout_s: 8}
   - {id: gap,     name: 보완 설명, card: agents/gap.md,     code: server/gap.py,     effort: low,    timeout_s: 25}
 
 # by: ai 말고는 모두 코드가 한다. 순서는 코드가 정하고 AI는 바꾸지 않는다.
 flows:
-  job:                            # POST /api/job · AI 0회
-    - {step: 희망 직무 한 줄로 가까운 직무 찾기, by: code, retriever: LangChain BM25, chosen_by: rag/run_autorag.py}
+  job:                            # POST /api/job · AI 1회
+    - {step: 낱말이 가까운 직무 찾기, by: code, retriever: LangChain BM25, chosen_by: rag/run_autorag.py}
+    - {step: 직무 여덟 개 가운데 고르기, by: ai, agent: job, gate: job}   # 실패하면 위 순서를 쓴다
   analyze:                        # POST /api/analyze · AI 1회
     - {step: 역량과 인용 찾기, by: ai, agent: extract}
     - {step: 인용을 원문과 대조, by: code, gate: quote}
@@ -31,6 +33,7 @@ flows:
     - {step: 새 숫자와 금지 표현 검사, by: code, gate: number}
 
 gates:
+  job:     "직무 여덟 개의 이름만 받는다. 맞는 직무가 없으면 빈 목록을 준다"
   quote:   "인용이 이력서에 그대로 있어야 한다(공백과 줄바꿈 무시). 없으면 역량을 버리고 dropped에 넣는다"
   name:    "그 직무의 요구 역량 목록에 있는 이름만 받는다"
   number:  "설명 문장의 숫자는 넘겨준 결과에 있는 숫자만 허용한다. 어기면 정해 둔 문장을 쓴다"

@@ -1,6 +1,6 @@
 """직무 검색을 고치고 재는 데 쓸 두 가지를 만든다. 서로 다른 요청이라 한쪽이 다른 쪽을 보지 못한다.
 
-words     직무마다 학생이 쓰는 말 → rag/words.json  (검색 자료에 더한다)
+words     직무마다 학생이 쓰는 말 → data/daejeon_jobs_20261221/job_words.json (서버 검색 자료에 더한다)
 questions 직무마다 희망 직무 문장 → rag/questions_ai.json (절반은 개발, 절반은 최종)
 """
 import json
@@ -18,7 +18,7 @@ load_dotenv(HERE.parent / "server" / ".env")
 
 from pydantic import BaseModel  # noqa: E402
 
-from server.data import JOBS, requirements  # noqa: E402
+from server.data import DIR, JOBS, requirements  # noqa: E402
 from server.extract import claude  # noqa: E402
 
 
@@ -52,7 +52,7 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(4) as pool:
         got = dict(zip(JOBS, pool.map(lambda j: ask(kind, j, model), JOBS)))
     if kind == "words":
-        (HERE / "words.json").write_text(json.dumps(got, ensure_ascii=False, indent=1), encoding="utf-8")
+        (DIR / "job_words.json").write_text(json.dumps(got, ensure_ascii=False, indent=1), encoding="utf-8")
     else:
         out = {"개발": [], "최종": []}
         for j, xs in got.items():

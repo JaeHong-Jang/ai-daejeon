@@ -19,7 +19,7 @@
 ```
 `kind`: h1 | h2 | h3 | li | p. PDF·DOCX·MD·TXT, 5MB까지.
 
-## POST /api/job  `{"text":"서버 개발하고 싶어요"}` → `{"jobs":[{"id":"backend_web","name":"백엔드·웹 개발","why":"REST API"}]}` (가까운 순 3개)
+## POST /api/job  `{"text":"서버 개발하고 싶어요"}` → `{"jobs":[{"id":"backend_web","name":"백엔드·웹 개발","why":"REST API"}]}` (맞는 순 최대 3개, 맞는 직무가 없으면 빈 목록)
 
 ## POST /api/analyze  `{"lines":[...], "job_id":"backend_web"}`
 ```json

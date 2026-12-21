@@ -5,7 +5,7 @@ import pytest
 from conftest import ROOT, lines_of
 from langchain_core.runnables import RunnableLambda
 
-from server import extract, gap
+from server import extract, gap, search
 from server.data import POOL
 
 EXP = {"projects": 1, "interns": 0, "certs": [], "awards": 0}
@@ -66,3 +66,21 @@ def test_gap_falls_back_when_ai_fails(monkeypatch):
     monkeypatch.setattr(gap, "claude", lambda *a, **k: Fake(lambda _: (_ for _ in ()).throw(TimeoutError())))
     r = gap.report(POOL["backend_web"][0], "backend_web", [], EXP, [], {})
     assert r["mode"] == "rule" and r["summary"] and all(g["action"] for g in r["gaps"])
+
+
+def test_job_pick_uses_ai_order(monkeypatch):
+    monkeypatch.setattr(search, "ai_allowed", lambda: True)
+    monkeypatch.setattr(search, "by_ai", lambda text: ["data_ai", "backend_web"])
+    assert [j["id"] for j in search.jobs("추천 알고리즘 만드는 곳")] == ["data_ai", "backend_web"]
+
+
+def test_unknown_job_gives_empty_list(monkeypatch):
+    monkeypatch.setattr(search, "ai_allowed", lambda: True)
+    monkeypatch.setattr(search, "by_ai", lambda text: [])
+    assert search.jobs("소방관") == []
+
+
+def test_job_pick_falls_back_to_search(monkeypatch):
+    monkeypatch.setattr(search, "ai_allowed", lambda: True)
+    monkeypatch.setattr(search, "by_ai", lambda text: (_ for _ in ()).throw(TimeoutError()))
+    assert search.jobs("서버 개발하고 싶어요")[0]["id"] == "backend_web"

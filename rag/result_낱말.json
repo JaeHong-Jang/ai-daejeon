@@ -1,0 +1,36 @@
+{
+ "AutoRAG": "0.3.28",
+ "질문": 120,
+ "문서": 581,
+ "top_k": 30,
+ "결과": [
+  {
+   "자르는 방식": "char2",
+   "retrieval_mrr": 0.902,
+   "retrieval_ndcg": 0.542,
+   "retrieval_recall": 0.9917,
+   "AutoRAG가 고름": true
+  },
+  {
+   "자르는 방식": "char23",
+   "retrieval_mrr": 0.8972,
+   "retrieval_ndcg": 0.5413,
+   "retrieval_recall": 0.9917,
+   "AutoRAG가 고름": false
+  },
+  {
+   "자르는 방식": "space",
+   "retrieval_mrr": 0.8285,
+   "retrieval_ndcg": 0.3798,
+   "retrieval_recall": 0.9,
+   "AutoRAG가 고름": false
+  },
+  {
+   "자르는 방식": "ko_kiwi",
+   "retrieval_mrr": 0.8731,
+   "retrieval_ndcg": 0.4906,
+   "retrieval_recall": 0.9833,
+   "AutoRAG가 고름": false
+  }
+ ]
+}

@@ -18,6 +18,7 @@ folders:
   "docs":             {owner: harness, use: "백엔드 설계(ARCHITECTURE), 화면 설계(DESIGN), 변경 기록"}
   "tests":            {owner: harness, use: "계산 규칙, 근거 대조, API 약속 검사"}
   "rag":              {owner: harness, use: "AutoRAG로 직무 검색 설정 고르기. 서버와 따로 돈다"}
+  "eval":             {owner: harness, use: "가상 이력서로 추출과 매칭 채점, 회사와 직무 연결 표 만들기"}
   "scripts":          {owner: harness, use: "모델 비교"}
   "poster":           {owner: build,   use: "제출용 포스터"}
   "video":            {owner: build,   use: "1분 설명 영상 재료"}

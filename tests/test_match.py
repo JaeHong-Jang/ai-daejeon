@@ -81,3 +81,8 @@ def test_sort(sort, key):
     got = [key(c) for c in r["companies"]]
     assert got == sorted(got, reverse=True)
     assert sum(r["bands"].values()) == r["total"]
+
+
+def test_companies_with_wrong_industry_code_reach_the_right_job():
+    bio = {c["plain"] for c in POOL["bio_pharma_research"]}
+    assert {"한국생명공학연구원", "큐로셀"} <= bio and "국방과학연구소" not in bio

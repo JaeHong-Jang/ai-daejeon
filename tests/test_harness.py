@@ -22,7 +22,7 @@ def test_agents_have_cards_and_code():
 
 def test_folders_in_contract_exist():
     root = yaml.safe_load((ROOT / "harness.yaml").read_text(encoding="utf-8"))
-    for name in ("server", "web", "data", "harness", "docs", "tests", "scripts"):
+    for name in ("server", "web", "data", "harness", "docs", "tests", "scripts", "rag", "eval"):
         assert name in root["folders"] and (ROOT / name).is_dir()
 
 
