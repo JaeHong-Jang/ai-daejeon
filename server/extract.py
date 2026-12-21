@@ -38,8 +38,8 @@ def ai_allowed():
     return True
 
 
-def claude(model=None, effort="medium", max_tokens=8000, timeout=45):
-    return ChatAnthropic(model=model or model_name(), effort=effort, max_tokens=max_tokens, timeout=timeout, max_retries=1)
+def claude(model=None, effort="medium", max_tokens=8000, timeout=25):
+    return ChatAnthropic(model=model or model_name(), effort=effort, max_tokens=max_tokens, timeout=timeout, max_retries=3)  # 동시 호출 한도(429)에 걸리면 잠깐 쉬고 다시 묻는다
 
 
 class Found(BaseModel):
@@ -60,6 +60,8 @@ PROMPT = ChatPromptTemplate.from_messages([
 
 - 지원자가 직접 해 본 일이나 할 줄 안다고 적은 것만 찾습니다. 팀원이 맡은 일, 써 보지 않은 것, 배울 계획, 준비 중인 자격증은 찾지 않습니다.
 - 낱말이 달라도 뜻이 같으면 찾습니다. 예: 테이블을 정규화하고 외래 키를 정했다 → 데이터베이스 설계.
+- 그 역량이 있어야만 할 수 있는 일이면 이름이 없어도 찾습니다. 예: BeautifulSoup으로 크롤러를 짰다 → Python, 제조기록서를 검토하고 일탈 보고서를 썼다 → GMP.
+- 인턴이나 실습에서 보조로 한 일도 본인이 직접 했으면 찾습니다.
 - 비슷하지만 다른 것은 찾지 않습니다. 예: JPA만 있으면 SQL이 아니고, 아두이노는 PLC가 아니며, 기능사는 기사가 아닙니다.
 - 과목 이름만 있는 것은 근거로 쓰지 않습니다.
 - 인용은 이력서 글자를 그대로 옮깁니다. PDF에서 줄이 바뀌어 잘린 문장은 다음 줄까지 이어서 문장 전체를 옮깁니다. 한 역량에 가장 구체적인 문장을 두 개까지 고릅니다.
@@ -95,7 +97,7 @@ def _pattern(word):
     return re.compile(left + w + right, re.I)
 
 
-NOT_DONE = re.compile(r"않았|못했|아직|계획이|계획입|할 계획|배울|예정|준비 중|공부 중|배우는 중|적이 없|팀원이|팀장이|필기 합격|과목")
+NOT_DONE = re.compile(r"않았|못했|아직|계획이|계획입|할 계획|배울|예정|준비 중|공부 중|배우는 중|적이 없|경험이 없|팀원(?: ?\S+ 명)?이|팀장이|필기 합격|(?<!계정)과목(?! 실습)")
 
 LANGUAGE = re.compile(r"TOEIC|토익|TOEFL|토플|OPIc|오픽|TEPS|텝스|JLPT|HSK|어학", re.I)
 

@@ -1,0 +1,646 @@
+{
+ "개발": [
+  [
+   "서버 개발자",
+   "backend_web"
+  ],
+  [
+   "대전 IT 스타트업에서 예약 플랫폼 서버 개발",
+   "backend_web"
+  ],
+  [
+   "네이버나 카카오 같은 포털 서비스 뒷단 개발",
+   "backend_web"
+  ],
+  [
+   "홈페이지 뒷단에서 DB랑 연결하는 개발 해보고 싶어요",
+   "backend_web"
+  ],
+  [
+   "부트캠프에서 Express로 쇼핑몰 서버 구현해 본 경험 있음",
+   "backend_web"
+  ],
+  [
+   "Node.js 서버 개발",
+   "backend_web"
+  ],
+  [
+   "스프링 API 개발",
+   "backend_web"
+  ],
+  [
+   "스프링부트로 웹 서비스 만드는 회사 들어가고 싶습니다",
+   "backend_web"
+  ],
+  [
+   "서버 쪽 코드 짜고 API 만드는 일 하고 싶어요",
+   "backend_web"
+  ],
+  [
+   "로그인이나 회원가입 같은 기능을 서버에서 구현하는 일이요",
+   "backend_web"
+  ],
+  [
+   "대덕연구단지 인공지능 연구실에서 음성인식 모델 개발하는 자리",
+   "data_ai"
+  ],
+  [
+   "통계 돌려서 숫자로 의사결정 도와주는 일이요",
+   "data_ai"
+  ],
+  [
+   "데이터 사이언티스트",
+   "data_ai"
+  ],
+  [
+   "의료영상 판독 AI 솔루션 만드는 기업",
+   "data_ai"
+  ],
+  [
+   "파이썬 예측모델",
+   "data_ai"
+  ],
+  [
+   "ADsP 따고 공공데이터로 대전 상권 분석 프로젝트 해봤습니다",
+   "data_ai"
+  ],
+  [
+   "데이터 가지고 패턴 찾아서 인사이트 뽑는 일 하고 싶어요",
+   "data_ai"
+  ],
+  [
+   "쇼핑몰 고객 구매기록으로 이탈 예측하는 회사",
+   "data_ai"
+  ],
+  [
+   "챗GPT 같은 거대언어모델 튜닝하는 일 해보고 싶어요",
+   "data_ai"
+  ],
+  [
+   "통계학과 다니면서 R이랑 파이썬으로 회귀분석 과제 많이 했어요",
+   "data_ai"
+  ],
+  [
+   "반도체 설비 보전",
+   "semiconductor_process"
+  ],
+  [
+   "물리학과인데 진공 챔버 관리하고 박막 두께 측정하는 실험 많이 했어요",
+   "semiconductor_process"
+  ],
+  [
+   "증착 공정 엔지니어",
+   "semiconductor_process"
+  ],
+  [
+   "팹 장비 엔지니어",
+   "semiconductor_process"
+  ],
+  [
+   "전자기사 따서 반도체 장비 셋업하는 일 해보고 싶어요",
+   "semiconductor_process"
+  ],
+  [
+   "대덕테크노밸리에 있는 반도체 장비 회사 현장 엔지니어",
+   "semiconductor_process"
+  ],
+  [
+   "식각 공정 관리",
+   "semiconductor_process"
+  ],
+  [
+   "방진복 입고 클린룸에서 장비 돌리는 일 하고 싶어요",
+   "semiconductor_process"
+  ],
+  [
+   "CVD나 스퍼터 같은 장비 다루는 쪽으로 일하고 싶어요",
+   "semiconductor_process"
+  ],
+  [
+   "메모리 칩 찍어내는 공장 라인에서 일하고 싶어요",
+   "semiconductor_process"
+  ],
+  [
+   "대덕특구 근처 협동로봇 만드는 회사",
+   "mechanical_robot"
+  ],
+  [
+   "기계공학과에서 동역학이랑 기계요소설계 배운 거 살리고 싶음",
+   "mechanical_robot"
+  ],
+  [
+   "물류창고 AGV나 이송로봇 만드는 기업",
+   "mechanical_robot"
+  ],
+  [
+   "도면 그리고 부품 공차 잡는 쪽으로 일하고 싶습니다",
+   "mechanical_robot"
+  ],
+  [
+   "CATIA 모델링",
+   "mechanical_robot"
+  ],
+  [
+   "SolidWorks 설계직",
+   "mechanical_robot"
+  ],
+  [
+   "감속기 구조설계",
+   "mechanical_robot"
+  ],
+  [
+   "대전 공작기계·정밀 감속기 제조사 설계팀",
+   "mechanical_robot"
+  ],
+  [
+   "제가 만든 3D 모델이 실제 장비로 나오는 걸 보고 싶어요",
+   "mechanical_robot"
+  ],
+  [
+   "로봇팔 기구설계",
+   "mechanical_robot"
+  ],
+  [
+   "유성구 바이오 벤처에서 실험하는 자리 있을까요?",
+   "bio_pharma_research"
+  ],
+  [
+   "대덕특구 백신 개발 기업",
+   "bio_pharma_research"
+  ],
+  [
+   "항암 치료제 개발하는 회사",
+   "bio_pharma_research"
+  ],
+  [
+   "쥐 실험 같은 동물실험 하는 연구직 원해요",
+   "bio_pharma_research"
+  ],
+  [
+   "항체 실험직",
+   "bio_pharma_research"
+  ],
+  [
+   "신약 후보물질 연구",
+   "bio_pharma_research"
+  ],
+  [
+   "유전자 치료제 스타트업",
+   "bio_pharma_research"
+  ],
+  [
+   "약학 전공인데 졸업 후 실험 위주로 일하고 싶어요",
+   "bio_pharma_research"
+  ],
+  [
+   "ELISA로 사이토카인 측정해 본 경험 살리고 싶어요",
+   "bio_pharma_research"
+  ],
+  [
+   "학부 때 줄기세포 분화 실험을 2년 정도 했습니다",
+   "bio_pharma_research"
+  ],
+  [
+   "버니어캘리퍼스랑 마이크로미터로 치수 재는 일 하고 싶어요",
+   "quality_control"
+  ],
+  [
+   "전자부품 양산 라인 수율 떨어지는 원인 찾는 일",
+   "quality_control"
+  ],
+  [
+   "ISO 9001 인증 관련 업무 해보고 싶습니다",
+   "quality_control"
+  ],
+  [
+   "산업공학 전공했고 SPC 수업 들은 거 살리고 싶어요",
+   "quality_control"
+  ],
+  [
+   "출하 검사원",
+   "quality_control"
+  ],
+  [
+   "식품 공장 이물 검사하고 위생 기준 맞추는 일",
+   "quality_control"
+  ],
+  [
+   "타이어 공장에서 규격 맞는지 확인하는 일",
+   "quality_control"
+  ],
+  [
+   "측정 데이터 관리",
+   "quality_control"
+  ],
+  [
+   "사출 성형 부품 협력사 클레임 대응 업무",
+   "quality_control"
+  ],
+  [
+   "대덕산단 자동차 부품 공장에서 완제품 검사하는 자리",
+   "quality_control"
+  ],
+  [
+   "국가R&D 과제관리",
+   "research_admin"
+  ],
+  [
+   "창업동아리에서 정부지원사업 수행하면서 중간보고, 결과보고서 다 써봤어요",
+   "research_admin"
+  ],
+  [
+   "회계 복수전공했고 연구실 인건비 계상이랑 정산 보조 경험 있음",
+   "research_admin"
+  ],
+  [
+   "행정학 전공인데 과학기술 정책이랑 국가연구개발사업 쪽 관리 업무에 관심 있어요",
+   "research_admin"
+  ],
+  [
+   "IRIS에 과제 등록하고 연차보고 올리는 그런 업무 해보고 싶어요",
+   "research_admin"
+  ],
+  [
+   "출연연 과제 행정",
+   "research_admin"
+  ],
+  [
+   "대덕연구단지 기술사업화 지원하는 재단에서 과제 운영",
+   "research_admin"
+  ],
+  [
+   "정부 R&D 공고 나오면 사업계획서 같이 준비하는 일 하고 싶습니다",
+   "research_admin"
+  ],
+  [
+   "산학협력단에서 근로장학생으로 과제 협약 서류 처리해봤어요",
+   "research_admin"
+  ],
+  [
+   "학부 연구실에서 교수님 과제 영수증 정리하고 연구비 카드 관리 맡았었어요",
+   "research_admin"
+  ],
+  [
+   "컴활 1급 있고 카페 알바하면서 재고랑 발주 엑셀로 관리했어요",
+   "business_support"
+  ],
+  [
+   "대전 건설사 본사 관리부에서 계약서랑 비용 정리하는 일",
+   "business_support"
+  ],
+  [
+   "사무실에서 전표 치고 지출 정리하는 자리 찾고 있어요",
+   "business_support"
+  ],
+  [
+   "총무 인사 담당",
+   "business_support"
+  ],
+  [
+   "전산회계 자격증 따고 동네 세무사무소에서 장부 정리 알바 했어요",
+   "business_support"
+  ],
+  [
+   "유성구 물류회사 사무실에서 ERP로 매입매출 처리하는 자리",
+   "business_support"
+  ],
+  [
+   "식품 만드는 회사 관리팀에서 인사랑 총무 보는 일",
+   "business_support"
+  ],
+  [
+   "인사노무 수업 듣고 동아리 회원 명부랑 회비 관리 맡았었어요",
+   "business_support"
+  ],
+  [
+   "회사 안에서 엑셀로 서류 정리하고 결재 올리는 일 하고 싶어요",
+   "business_support"
+  ],
+  [
+   "입사 서류 받고 근태 관리하는 그런 일 하고 싶어요",
+   "business_support"
+  ]
+ ],
+ "최종": [
+  [
+   "웹 서비스 백엔드",
+   "backend_web"
+  ],
+  [
+   "공공기관 홈페이지랑 민원 시스템 구축하는 SI 회사 개발 쪽",
+   "backend_web"
+  ],
+  [
+   "정보처리기사 땄고 팀 프로젝트에서 REST API 담당했습니다",
+   "backend_web"
+  ],
+  [
+   "SaaS 웹 솔루션 만드는 회사에서 API 서버 개발",
+   "backend_web"
+  ],
+  [
+   "컴공 전공인데 캡스톤에서 Django로 게시판 서버 만들어 봤어요",
+   "backend_web"
+  ],
+  [
+   "배달앱이나 쇼핑몰 같은 웹 서비스 회사에서 서버 만드는 일",
+   "backend_web"
+  ],
+  [
+   "충남대 소프트웨어학과, 학교 동아리 웹사이트 서버랑 DB 설계 맡았었음",
+   "backend_web"
+  ],
+  [
+   "자바 웹 개발",
+   "backend_web"
+  ],
+  [
+   "도커로 서버 띄우고 배포까지 하는 개발 일 원해요",
+   "backend_web"
+  ],
+  [
+   "학과 수업에서 MySQL 스키마 짜고 JPA로 연동해 본 게 제일 재밌었어요",
+   "backend_web"
+  ],
+  [
+   "캐글 대회 나가서 상위권 해본 경험 살리고 싶어요",
+   "data_ai"
+  ],
+  [
+   "이미지 인식 모델 만들고 실험하는 직무 원해요",
+   "data_ai"
+  ],
+  [
+   "유전체 시퀀싱 데이터 파이썬으로 분석하는 연구실 인턴 했어요",
+   "data_ai"
+  ],
+  [
+   "자연어처리 연구",
+   "data_ai"
+  ],
+  [
+   "머신러닝 모델링",
+   "data_ai"
+  ],
+  [
+   "딥러닝 엔지니어",
+   "data_ai"
+  ],
+  [
+   "파이토치로 모델 학습시키고 성능 올리는 쪽 일 하고 싶습니다",
+   "data_ai"
+  ],
+  [
+   "챗봇 서비스 회사에서 언어모델 학습시키는 일",
+   "data_ai"
+  ],
+  [
+   "졸업작품으로 한국어 감성분류 BERT 모델 만들었어요",
+   "data_ai"
+  ],
+  [
+   "카이스트 근처 AI 스타트업에서 추천 알고리즘 만드는 곳",
+   "data_ai"
+  ],
+  [
+   "전자공학과에서 반도체소자 수업 듣고 나노팹 공정 실습 다녀왔습니다",
+   "semiconductor_process"
+  ],
+  [
+   "삼성전자나 SK하이닉스 같은 메모리 회사 협력사 설비 쪽",
+   "semiconductor_process"
+  ],
+  [
+   "ASML이나 어플라이드 같은 장비사 필드 서비스 엔지니어",
+   "semiconductor_process"
+  ],
+  [
+   "웨이퍼 공정 기술직",
+   "semiconductor_process"
+  ],
+  [
+   "전기과 나와서 PLC로 장비 인터록 회로 짜고 회로도 보는 거 해봤어요",
+   "semiconductor_process"
+  ],
+  [
+   "반도체 라인에서 설비 고장 나면 고치는 엔지니어 하고 싶습니다",
+   "semiconductor_process"
+  ],
+  [
+   "대덕 나노종합기술원 교육과정에서 포토리소그래피랑 에칭 실습했어요",
+   "semiconductor_process"
+  ],
+  [
+   "신소재공학 전공이고 학부 연구실에서 박막 증착이랑 SEM 측정 해봤어요",
+   "semiconductor_process"
+  ],
+  [
+   "웨이퍼 만드는 곳이나 디스플레이 패널 공장 설비팀",
+   "semiconductor_process"
+  ],
+  [
+   "공정 조건 바꿔가면서 수율 올리는 일이 재밌을 것 같아요",
+   "semiconductor_process"
+  ],
+  [
+   "일반기계기사 따고 ANSYS로 구조해석 프로젝트 했습니다",
+   "mechanical_robot"
+  ],
+  [
+   "캡스톤에서 자율주행 로봇 섀시 설계하고 응력해석까지 돌려봤어요",
+   "mechanical_robot"
+  ],
+  [
+   "자동화 라인에 들어가는 지그·치구 설계하는 중소기업",
+   "mechanical_robot"
+  ],
+  [
+   "유압 실린더나 공압 그리퍼 들어가는 장치 설계해보고 싶네요",
+   "mechanical_robot"
+  ],
+  [
+   "협동로봇 설계",
+   "mechanical_robot"
+  ],
+  [
+   "방산업체에서 무인 지상로봇 차체 설계",
+   "mechanical_robot"
+  ],
+  [
+   "로봇 관절 메커니즘 짜는 일 하고 싶어요",
+   "mechanical_robot"
+  ],
+  [
+   "ROS로 매니퓰레이터 움직이는 일 해보고 싶어요",
+   "mechanical_robot"
+  ],
+  [
+   "메카트로닉스 전공, 서보모터 제어랑 링크 설계 실습 경험 있음",
+   "mechanical_robot"
+  ],
+  [
+   "로봇 동아리에서 SolidWorks로 부품 모델링하고 3D프린터로 뽑아봤어요",
+   "mechanical_robot"
+  ],
+  [
+   "진단키트 원료 항체 만드는 업체",
+   "bio_pharma_research"
+  ],
+  [
+   "단백질 정제하고 분석하는 일 하고 싶습니다",
+   "bio_pharma_research"
+  ],
+  [
+   "실험실에서 웨스턴 블롯이랑 PCR 하는 일 찾고 있어요",
+   "bio_pharma_research"
+  ],
+  [
+   "오가노이드 연구하고 싶어요",
+   "bio_pharma_research"
+  ],
+  [
+   "천연물 기반 의약품 개발 연구소",
+   "bio_pharma_research"
+  ],
+  [
+   "세포배양 연구원",
+   "bio_pharma_research"
+  ],
+  [
+   "생명과학과 졸업 예정이고 분자생물학 실험실 학부연구생 했어요",
+   "bio_pharma_research"
+  ],
+  [
+   "바이오시밀러 만드는 곳",
+   "bio_pharma_research"
+  ],
+  [
+   "면역세포 치료제 개발사",
+   "bio_pharma_research"
+  ],
+  [
+   "미생물학 전공, 균주 배양이랑 유전자 클로닝 해봤어요",
+   "bio_pharma_research"
+  ],
+  [
+   "화장품 제조사에서 원료 시험 성적서 확인하는 일",
+   "quality_control"
+  ],
+  [
+   "공장에서 제품 불량 안 나오게 관리하는 일 찾고 있어요",
+   "quality_control"
+  ],
+  [
+   "관리도 그려서 공정 이상 잡아내는 일 하고 싶어요",
+   "quality_control"
+  ],
+  [
+   "불량 검사 업무",
+   "quality_control"
+  ],
+  [
+   "배터리 셀 만드는 회사에서 출하 전 검수 업무",
+   "quality_control"
+  ],
+  [
+   "납품 부품 수입검사하는 중소 제조업체",
+   "quality_control"
+  ],
+  [
+   "품질경영기사 준비 중인 산업공학과 학생이에요",
+   "quality_control"
+  ],
+  [
+   "생산라인 품질 점검하는 일 하고 싶어요",
+   "quality_control"
+  ],
+  [
+   "6시그마 그린벨트 따고 개선 프로젝트 해봤습니다",
+   "quality_control"
+  ],
+  [
+   "현장실습 때 입고 검사랑 부적합품 보고서 써봤어요",
+   "quality_control"
+  ],
+  [
+   "연구원들 과제비 쓰는 거 정산해주고 증빙 챙기는 일 하고 싶어요",
+   "research_admin"
+  ],
+  [
+   "연구과제 예산 정산",
+   "research_admin"
+  ],
+  [
+   "대덕특구 연구소에서 과제 협약이랑 보고서 마감 챙기는 일 찾고 있어요",
+   "research_admin"
+  ],
+  [
+   "직접 실험은 말고 연구팀 뒤에서 행정으로 도와주는 자리 원해요",
+   "research_admin"
+  ],
+  [
+   "연구비 집행 담당",
+   "research_admin"
+  ],
+  [
+   "한국연구재단 같은 R&D 과제 주는 전문기관에서 평가·관리 지원",
+   "research_admin"
+  ],
+  [
+   "원자력연구원 같은 데서 연구사업 기획하고 성과 관리하는 쪽",
+   "research_admin"
+  ],
+  [
+   "교수 창업한 연구소기업에서 정부과제 수주하고 관리하는 일",
+   "research_admin"
+  ],
+  [
+   "한국전자통신연구원이나 표준연 같은 정부출연 연구기관 지원부서",
+   "research_admin"
+  ],
+  [
+   "연구소 사업관리 사무",
+   "research_admin"
+  ],
+  [
+   "급여 정산 업무",
+   "business_support"
+  ],
+  [
+   "직원들 급여랑 4대보험 챙겨주는 일 해보고 싶어요",
+   "business_support"
+  ],
+  [
+   "구매 발주 담당",
+   "business_support"
+  ],
+  [
+   "행정학 전공했고 학과 사무실 근로장학생으로 공문 정리했어요",
+   "business_support"
+  ],
+  [
+   "경영학과 다니면서 학생회 예산 집행이랑 영수증 정산 맡아 했어요",
+   "business_support"
+  ],
+  [
+   "대전 중소 제조업체 본사에서 직원들 뒷받침하는 부서",
+   "business_support"
+  ],
+  [
+   "사무직 일반관리",
+   "business_support"
+  ],
+  [
+   "대덕구 포장재 공장 사무동에서 구매랑 회계 맡는 직원",
+   "business_support"
+  ],
+  [
+   "회사 살림 지원",
+   "business_support"
+  ],
+  [
+   "회사 비품 사고 거래처랑 견적 주고받는 일이 좋을 것 같아요",
+   "business_support"
+  ]
+ ]
+}
