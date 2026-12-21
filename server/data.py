@@ -79,7 +79,13 @@ for _c in sorted((c for c in COMPANIES if c["listed"]), key=lambda c: -c["member
         _c["badges"] = [b for b in _c["badges"] if not b.endswith("상장")]
 
 
+LINKS = _json("job_links.json")  # 업종 코드가 틀린 회사가 많아 회사마다 맞는 직무를 따로 골라 두었다
+
+
 def _fits(company, job):
+    key = f"{company['plain']}|{company['industry']}"
+    if key in LINKS:
+        return job["id"] in LINKS[key]
     if any(k in company["industry"] for k in job["관련업종키워드"]) or company["category"] in job["관련업종대분류"]:
         return True
     return job["id"] == "research_admin" and company["public"]
