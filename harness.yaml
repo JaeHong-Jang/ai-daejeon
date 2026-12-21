@@ -13,8 +13,8 @@ project:
 folders:
   "server":           {owner: build,   use: "FastAPI. 계산과 자료 읽기. 화면과의 약속은 server/API.md"}
   "web":              {owner: build,   use: "React 화면 소스와 빌드 결과(web/dist)"}
-  "data":             {owner: build,   use: "앱이 읽는 자료. 고치면 README의 출처와 개수도 같이 고친다"}
-  "harness":          {owner: harness, use: "앱 안 AI의 역할 카드, 순서, 막는 규칙"}
+  "data":             {owner: build,   use: "서비스가 읽는 자료. 고치면 README의 출처와 개수도 같이 고친다"}
+  "harness":          {owner: harness, use: "서비스 안 AI의 역할 카드, 순서, 막는 규칙"}
   "docs":             {owner: harness, use: "백엔드 설계(ARCHITECTURE), 화면 설계(DESIGN), 변경 기록"}
   "tests":            {owner: harness, use: "계산 규칙, 근거 대조, API 약속 검사"}
   "rag":              {owner: harness, use: "AutoRAG로 직무 검색 설정 고르기. 서버와 따로 돈다"}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, Check, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, ShieldCheck } from 'lucide-react'
 import { CvPaper, SectionHead, SourceLink } from '../parts.jsx'
 
 const GROUPS = [['required', '필수'], ['preferred', '우대']]
@@ -86,7 +86,7 @@ export default function Skills({ cv, analysis, total, next }) {
               <div><dt>수상</dt><dd>{experience.awards}회</dd></div>
               <div><dt>자격증</dt><dd>{experience.certs.length ? experience.certs.join(', ') : '없음'}</dd></div>
             </dl>
-            <p className="hint"><Sparkles size={14} aria-hidden />{mode === 'ai' ? '역량은 AI가 찾고, 인용 문장은 코드가 원문과 대조했습니다.' : 'AI 대신 역량 사전으로 이력서의 낱말을 맞췄습니다.'}</p>
+            <p className="hint"><ShieldCheck size={14} aria-hidden />{mode === 'ai' ? '역량은 AI가 찾고, 인용 문장은 코드가 원문과 대조했습니다.' : 'AI 대신 역량 사전으로 이력서의 낱말을 맞췄습니다.'}</p>
           </section>
         </div>
       </div>

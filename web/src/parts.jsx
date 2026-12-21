@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { CircleAlert, ExternalLink, LoaderCircle, Moon, ShieldCheck, Smile, TrendingUp, Wallet } from 'lucide-react'
+import { ChevronRight, CircleAlert, ExternalLink, LoaderCircle, Moon, ShieldCheck, Smile, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
 
 export const won = n => n.toLocaleString('ko-KR')
 export const tidy = name => name.normalize('NFKC') // 원자료의 （주）, ㈜를 (주)로
@@ -43,7 +43,7 @@ export const SourceLink = ({ url, children = '요건 원문' }) => url
   ? <a className="link" href={url} target="_blank" rel="noreferrer">{children}<ExternalLink size={13} aria-hidden /><span className="sr">(새 창)</span></a>
   : <span className="muted">원문 확인 필요</span>
 
-const PAY = [0, 2600, 2800, 3000, 3200, 3500, 4000]
+export const PAY = [0, 2600, 2800, 3000, 3200, 3500, 4000]
 
 export function PrefPicker({ options, cfg, setCfg }) {
   const { prefs, gus, min_salary, must } = cfg
@@ -62,6 +62,7 @@ export function PrefPicker({ options, cfg, setCfg }) {
         <select value={min_salary} onChange={e => setCfg({ ...cfg, min_salary: +e.target.value })}>
           {pays.map(v => <option key={v} value={v}>{v ? `${won(v)}만 원 이상` : '상관없음'}</option>)}
         </select>
+        <small>예상 범위의 위쪽 기준</small>
       </label>
       <div>
         <h3>회사 조건 <small>{prefs.length} / 3</small></h3>
@@ -145,5 +146,30 @@ export function CvPaper({ lines, quotes = [], focus }) {
         )
       })}
     </div>
+  )
+}
+
+export function CompanyRow({ c, open }) {
+  return (
+    <li className="company">
+      <div className="who">
+        <h3><button onClick={() => open(c.id)}>{tidy(c.name)}</button></h3>
+        <p>{c.industry}</p>
+        <p className="tags"><span className="tag">{c.gu}</span>{c.badges.map(b => <span key={b} className="tag green">{b}</span>)}</p>
+      </div>
+      <div className="cells">
+        <p><b>{c.cells}<small>칸</small></b><BandTag band={c.band} />{c.cells > c.cells_before && <span className="tag up">{c.cells_before}칸에서</span>}{c.line != null && <span className="line">기준선 {c.line}점</span>}</p>
+        <Meter cells={c.cells} before={c.cells_before} band={c.band} />
+        {c.missed ? <p className="missed">{c.missed.map(m => <span key={m} className="tag miss">{m}</span>)}</p> : c.prefs.length > 0 && <p className="hits">{c.prefs.map(p => <span key={p.id} className={p.hit ? 'hit' : ''} title={p.why}>{p.label}<span className="sr">{p.hit ? ' 맞음' : ' 확인 안 됨'}</span></span>)}</p>}
+      </div>
+      <div className="money">
+        <Salary salary={c.salary} />
+        <p className={c.net > 0 ? 'net plus' : 'net'}>
+          {c.net > 0 ? <TrendingUp size={15} aria-hidden /> : c.net < 0 ? <TrendingDown size={15} aria-hidden /> : null}
+          10월 {c.net === 0 ? '변동 없음' : `${c.net > 0 ? '+' : '−'}${Math.abs(c.net)}명`}
+        </p>
+      </div>
+      <ChevronRight className="go" size={18} aria-hidden />
+    </li>
   )
 }

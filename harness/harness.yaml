@@ -1,4 +1,4 @@
-# 앱 안 AI가 하는 일과 막는 일의 선언. 코드와 어긋나면 tests/test_harness.py가 실패한다.
+# 서비스 안 AI가 하는 일과 막는 일의 선언. 코드와 어긋나면 tests/test_harness.py가 실패한다.
 name: 대전 모의지원 하네스
 version: 0.1.0
 

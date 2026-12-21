@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import { api } from './api.js'
 import { Failed, Loading } from './parts.jsx'
+import Side, { LABEL, MENU } from './Side.jsx'
+import About from './screens/About.jsx'
+import Overview from './screens/Overview.jsx'
+import Pay from './screens/Pay.jsx'
+import Plan from './screens/Plan.jsx'
 import Upload from './screens/Upload.jsx'
 import Working from './screens/Working.jsx'
 import Skills from './screens/Skills.jsx'
@@ -9,6 +15,15 @@ import Company from './screens/Company.jsx'
 import Counsel from './screens/Counsel.jsx'
 
 const wants = ({ prefs, gus, min_salary, must }) => ({ prefs, gus, min_salary, must })
+
+// 메뉴마다 화면 제목 아래에 붙는 한 줄
+const HEAD = {
+  overview: '지금 이력서로 대전 회사에 넣으면 어떤지 모았습니다.',
+  results: '위치, 연봉, 조건으로 거르고 회사를 누르면 이유와 보완할 점이 나옵니다.',
+  pay: '희망 연봉에 닿는 대전 회사가 몇 곳인지, 회사마다 얼마쯤인지 봅니다.',
+  plan: '무엇부터 채우면 넣을 수 있는 회사가 많이 늘어나는지 봅니다.',
+  about: '칸과 연봉을 어떻게 계산했는지, 어떤 자료를 썼는지 적었습니다.',
+}
 
 export default function App() {
   const [options, setOptions] = useState(null)
@@ -36,7 +51,7 @@ export default function App() {
   }, [])
   useEffect(boot, [boot])
 
-  // 주소는 그대로 두고 방문 기록에만 화면 이름을 남겨 뒤로 가기가 앱 안에서 움직이게 한다.
+  // 주소는 그대로 두고 방문 기록에만 화면 이름을 남겨 뒤로 가기가 화면 안에서 움직이게 한다.
   useEffect(() => {
     history.replaceState({ name: 'upload' }, '')
     const back = e => { run.current++; setWork(null); setView(e.state ?? { name: 'upload' }) }
@@ -91,52 +106,46 @@ export default function App() {
       setCv(read); setAnalysis(found); setTotal(first.pool); setAdded([]); setSort('prefs'); setBand(''); setQ('')
       setMatches({ data: first, error: '', busy: false })
       setWork(null)
-      go('skills')
+      go('overview')
     } catch (e) {
       live({ error: e.message })
     }
   }
 
   const toggle = name => setAdded(a => a.includes(name) ? a.filter(x => x !== name) : [...a, name])
-  const name = !analysis ? 'upload' : view.name
-  const tabs = [['upload', '올리기'], ['skills', '내 역량'], ['results', '결과']]
+  const name = analysis || view.name === 'about' ? view.name : 'upload'
+  const page = name === 'company' ? 'results' : name
 
   return (
-    <>
-      <header className="top">
-        <div className="wrap">
-          <button className="brand" onClick={() => name !== 'upload' && go('upload')}>
-            <img src="/mark.svg" alt="" width="34" height="34" />대전 모의지원
-          </button>
-          <span className="product">남아도 돼유?</span>
-          {!work && !analysis && health && <span className="count">대전 회사 <b>{health.companies.toLocaleString()}</b>곳 · 2026년 10월 자료</span>}
-          {!work && analysis && (
-            <nav aria-label="화면">
-              {tabs.map(([id, label], i) => (
-                <button key={id} aria-current={name === id || (id === 'results' && ['company', 'counsel'].includes(name)) ? 'page' : undefined} onClick={() => name !== id && go(id)}>
-                  <small aria-hidden>{i + 1}</small>{label}
-                </button>
-              ))}
-            </nav>
-          )}
-        </div>
-      </header>
-      <main className={!work && name === 'upload' ? 'home' : 'wrap'}>
-        {bootError ? <div className="wrap"><Failed error={bootError} retry={boot} /></div>
-          : !options ? <Loading>불러오는 중입니다</Loading>
-          : work ? <Working work={work} cancel={() => { run.current++; setWork(null) }} />
-          : name === 'upload' ? <Upload {...{ options, cfg, setCfg, start }} />
-          : name === 'skills' ? <Skills {...{ cv, analysis }} total={total} next={() => go('results')} />
-          : name === 'counsel' ? <Counsel {...{ cv, analysis }} companies={matches.data?.companies.slice(0, 5) ?? []} back={() => go('results')} />
-          : name === 'results' ? <Results {...{ options, analysis, matches, jobTotal: total, cfg, setCfg, sort, setSort, band, setBand, q, setQ, added, toggle }} retry={() => setTick(t => t + 1)} open={id => go('company', id)} print={() => go('counsel')} />
-          : <Company key={view.id} id={view.id} {...{ body, analysis, added, toggle }} back={() => go('results')} />}
-      </main>
-      <footer>
-        <div className="wrap">
-          <p>회사 자료: 국민연금 가입 사업장 내역 2026년 10월, KRX 상장법인 목록, 공개 직무기술서·공고</p>
-          <p>합격자 자료는 예시 표본입니다. 칸과 연봉은 추정이며 실제 채용 결과와 다를 수 있습니다.</p>
-        </div>
-      </footer>
-    </>
+    <div className="app">
+      <Side {...{ page, go, analysis, total, health }} boost={matches.data?.boost} busy={working} />
+      <div className="main">
+        <header className="bar">
+          <p>{MENU.find(([, items]) => items.some(([id]) => id === page))[0]} <span aria-hidden>/</span> <b>{LABEL[page]}</b></p>
+          {analysis && cfg.gus.map(g => <button key={g} className="tag up" aria-label={`${g} 조건 빼기`} onClick={() => setCfg({ ...cfg, gus: cfg.gus.filter(x => x !== g) })}>{g}<X size={13} aria-hidden /></button>)}
+          {analysis && cfg.min_salary > 0 && <button className="tag up" aria-label="희망 연봉 조건 빼기" onClick={() => setCfg({ ...cfg, min_salary: 0 })}>{cfg.min_salary.toLocaleString()}만 원 이상<X size={13} aria-hidden /></button>}
+          {analysis && <span className="tag green">{analysis.job.name}</span>}
+          {health && <span className="tag">기준 {health.base_month.replace('-', '.')}</span>}
+        </header>
+        <main>
+          {!work && HEAD[name] && <div className="page-head"><h1>{LABEL[name]}</h1><p>{HEAD[name]}</p></div>}
+          {bootError ? <Failed error={bootError} retry={boot} />
+            : !options ? <Loading>불러오는 중입니다</Loading>
+            : work ? <Working work={work} cancel={() => { run.current++; setWork(null) }} />
+            : name === 'about' ? <About />
+            : name === 'upload' ? <Upload {...{ options, cfg, setCfg, start }} />
+            : name === 'skills' ? <Skills {...{ cv, analysis }} total={total} next={() => go('results')} />
+            : name === 'overview' ? <Overview {...{ options, body, analysis, matches, toggle, go }} jobTotal={total} open={id => go('company', id)} showBand={b => { setBand(b); go('results') }} showGu={g => { setCfg({ ...cfg, gus: [g] }); go('results') }} />
+            : name === 'pay' ? <Pay {...{ body, cfg, setCfg }} open={id => go('company', id)} />
+            : name === 'plan' ? <Plan {...{ body, analysis, matches, added, toggle, go }} />
+            : name === 'counsel' ? <Counsel {...{ cv, analysis }} companies={matches.data?.companies.slice(0, 5) ?? []} back={() => go('results')} />
+            : name === 'results' ? <Results {...{ options, matches, cfg, setCfg, sort, setSort, band, setBand, q, setQ, added, toggle }} retry={() => setTick(t => t + 1)} open={id => go('company', id)} />
+            : <Company key={view.id} id={view.id} {...{ body, analysis, added, toggle }} back={() => go('results')} />}
+        </main>
+        <footer>
+          <p>칸과 연봉은 추정이며 실제 채용 결과와 다를 수 있습니다. 합격자 자료는 예시 표본입니다. 회사 자료: 국민연금 가입 사업장 2026년 10월, KRX 상장법인, 공개 직무기술서·공고</p>
+        </footer>
+      </div>
+    </div>
   )
 }

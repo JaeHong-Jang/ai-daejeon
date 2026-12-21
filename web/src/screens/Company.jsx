@@ -102,7 +102,6 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
                 <div className="strength" key={s.name}>
                   <h3><Check size={16} aria-hidden />{s.name}</h3>
                   <blockquote className="proof">{s.quote}</blockquote>
-                  {s.text && <p>{s.text}</p>}
                 </div>
               ))}
             </section>
