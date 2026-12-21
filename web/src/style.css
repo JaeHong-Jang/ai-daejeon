@@ -142,10 +142,11 @@ footer p{font-size:14px;color:var(--muted)}
 .lock{display:flex;gap:8px;align-items:center;font-size:15px;margin-right:auto}
 .why,.how{padding-top:104px}
 .why h2,.how h2{font-size:34px;font-weight:800;letter-spacing:-.05em;line-height:1.35}
-.scene{position:relative;border-radius:18px;overflow:hidden;background:var(--navy)}
-.scene img{display:block;width:100%;height:480px;object-fit:cover;object-position:60% 60%}
-.scene>div{position:absolute;inset:0 auto 0 0;width:52%;display:flex;flex-direction:column;justify-content:center;padding:0 0 0 52px}
-.why-text{font-size:18px;line-height:1.7;margin-top:16px;color:var(--ink)}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);border-radius:18px;overflow:hidden;background:var(--navy)}
+.scene img{display:block;width:100%;height:100%;min-height:440px;object-fit:cover;object-position:84% 50%;order:1}
+.scene>div{padding:52px 48px;display:flex;flex-direction:column;justify-content:center}
+.scene h2{color:#fff}
+.why-text{font-size:18px;line-height:1.7;margin-top:18px;color:#cbd7e8}
 .why-nums{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:28px 40px;margin-top:44px}
 .why-nums li{display:grid;gap:3px;align-content:start;max-width:19em}
 .why-nums b{font-size:50px;line-height:1.15;font-weight:850;letter-spacing:-.055em;color:var(--ink);white-space:nowrap}
@@ -187,6 +188,7 @@ input::placeholder{color:#66768d}
 .field+.section-head{margin-top:34px}
 .prefs{display:grid;gap:22px}
 .prefs h3{margin-bottom:9px;font-size:15px}
+.prefs h3 small{margin-left:4px}
 .pay-pick select{max-width:240px}
 .must{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:15px;font-weight:550}
 .must input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
@@ -278,7 +280,7 @@ dt{font-size:14px;color:var(--muted)}
 .kpi.main .big{color:#fff;font-size:24px}
 .kpi.main .big b{font-size:76px}
 .kpi .boost{font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.3;color:var(--ink);margin:8px 0 4px}
-.kpi p b{color:var(--ink)}
+.kpi:not(.main) p b{color:var(--ink)}
 .kpi .outline{margin-top:auto;height:40px;font-size:14px;align-self:flex-start}
 .kpi .bars{gap:9px;margin:12px 0 auto}
 .kpi .bar-row{grid-template-columns:70px 1fr 32px;gap:12px;font-size:14px;color:var(--ink)}
@@ -342,6 +344,7 @@ dt{font-size:14px;color:var(--muted)}
 .cells p:first-child{display:flex;align-items:center;gap:9px;margin-bottom:8px;color:var(--ink)}
 .cells p:first-child b{font-size:30px;font-weight:850;line-height:1;letter-spacing:-.05em}
 .cells p:first-child b small{font-size:16px;font-weight:700;color:inherit;margin-left:1px;letter-spacing:-.02em}
+.line{font-size:14px;font-weight:500;color:var(--muted);margin-left:auto}
 .hits{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;margin-top:8px;color:var(--muted)}
 .hits>span:before{content:"–";margin-right:4px}
 .hits>.hit{color:var(--blue);font-weight:650}
@@ -426,6 +429,9 @@ dt{font-size:14px;color:var(--muted)}
 .factors .track i{background:#7ea5dd}
 .pay{font-size:18px;color:var(--ink)}
 .pay b{font-size:34px;font-weight:850;letter-spacing:-.05em}
+.monthly{margin-top:2px}
+.wish{margin-top:14px;border-radius:10px;padding:11px 16px;background:var(--blue-bg);color:#173f85;font-size:15px;font-weight:600}
+.wish.short{background:var(--yellow-bg);color:var(--yellow-ink)}
 .pay-bar{position:relative;height:20px;border-radius:5px;background:var(--track);margin-top:18px}
 .pay-bar i{position:absolute;inset-block:0;border-radius:5px;background:var(--navy)}
 .pay-bar em{position:absolute;inset-block:-6px;width:4px;margin-left:-2px;border-radius:2px;background:#d99a00;box-shadow:0 0 0 2px #fff}
@@ -491,9 +497,9 @@ dt{font-size:14px;color:var(--muted)}
  .how{padding-bottom:64px}
  .why h2,.how h2{font-size:26px}
  .why-text{font-size:16px}
- .scene{background:none;border-radius:0}
- .scene img{height:230px;border-radius:14px;object-position:72% 60%}
- .scene>div{position:static;width:auto;padding:22px 0 0}
+ .scene{grid-template-columns:1fr}
+ .scene img{min-height:0;height:220px;order:0;object-position:72% 50%}
+ .scene>div{padding:26px 20px 28px}
  .why-nums{grid-template-columns:1fr;gap:24px;margin-top:28px}
  .why-nums b{font-size:42px}
  .kpis{gap:10px}

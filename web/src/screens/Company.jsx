@@ -156,12 +156,18 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
             {salary.low == null ? <p className="pay note-only">{salary.note}</p> : (
               <>
                 <p className="pay"><b>{won(salary.low)}만~{won(salary.high)}만 원</b></p>
+                <p className="monthly">한 달 {won(Math.round(salary.low / 12))}만~{won(Math.round(salary.high / 12))}만 원 (세금 떼기 전, 12개월로 나눈 값)</p>
                 <div className="pay-bar" aria-hidden>
                   <i style={{ left: at(salary.low), width: `calc(${at(salary.high)} - ${at(salary.low)})` }} />
                   {basis.baseline && <em style={{ left: at(basis.baseline) }} />}
                 </div>
                 <p className="pay-axis" aria-hidden><span>{won(lo)}만</span><span>{won(hi)}만</span></p>
               </>
+            )}
+            {body.min_salary > 0 && salary.low != null && (
+              <p className={`wish ${salary.high < body.min_salary ? 'short' : ''}`}>
+                희망 연봉 {won(body.min_salary)}만 원{salary.low >= body.min_salary ? '보다 높게 시작할 수 있습니다' : salary.high >= body.min_salary ? '이 예상 범위 안에 있습니다' : `보다 ${won(body.min_salary - salary.high)}만 원 이상 낮습니다`}
+              </p>
             )}
             {basis.baseline && <p className="base"><i aria-hidden />{basis.baseline_label} <b>{won(basis.baseline)}만 원</b></p>}
             <p>{basis.text}</p>

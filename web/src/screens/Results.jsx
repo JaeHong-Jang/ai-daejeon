@@ -12,6 +12,7 @@ export default function Results({ options, analysis, matches, jobTotal, cfg, set
   const { score, bands, total, companies, relax, near, boost } = data
   const count = q ? companies.length : band ? bands[band] : total
   const shown = more ? companies : companies.slice(0, 20)
+  const good = (bands['안정'] ?? 0) + (bands['적정'] ?? 0)
   const sum = BANDS.reduce((a, b) => a + (bands[b] ?? 0), 0) || 1
 
   return (
@@ -24,7 +25,7 @@ export default function Results({ options, analysis, matches, jobTotal, cfg, set
         </div>
         <div className="kpi">
           <h3>안정·적정 회사</h3>
-          <p className="big"><b>{(bands['안정'] ?? 0) + (bands['적정'] ?? 0)}</b>곳</p>
+          <p className="big"><b>{good}</b>곳</p>
           <div className="band-bar" aria-hidden>{BANDS.map(b => bands[b] > 0 && <i key={b} data-band={b} style={{ flexGrow: bands[b] / sum }} />)}</div>
         </div>
         <div className="kpi">
@@ -32,7 +33,7 @@ export default function Results({ options, analysis, matches, jobTotal, cfg, set
           {boost ? (
             <>
               <p className="boost">{boost.name}</p>
-              <p>{boost.to > boost.from ? <>안정·적정 {boost.from}곳 → <b>{boost.to}곳</b></> : '점수가 가장 많이 오릅니다'}</p>
+              <p>{boost.to > boost.from && boost.from === good ? <>안정·적정 {boost.from}곳 → <b>{boost.to}곳</b></> : '점수가 가장 많이 오릅니다'}</p>
               <button className="outline" onClick={() => toggle(boost.name)}>채웠다면 보기</button>
             </>
           ) : <p>이 직무의 역량이 모두 있습니다</p>}
@@ -110,7 +111,7 @@ function Row({ c, open }) {
         <p className="tags"><span className="tag">{c.gu}</span>{c.badges.map(b => <span key={b} className="tag green">{b}</span>)}</p>
       </div>
       <div className="cells">
-        <p><b>{c.cells}<small>칸</small></b><BandTag band={c.band} />{c.cells > c.cells_before && <span className="tag up">{c.cells_before}칸에서</span>}</p>
+        <p><b>{c.cells}<small>칸</small></b><BandTag band={c.band} />{c.cells > c.cells_before && <span className="tag up">{c.cells_before}칸에서</span>}{c.line != null && <span className="line">기준선 {c.line}점</span>}</p>
         <Meter cells={c.cells} before={c.cells_before} band={c.band} />
         {c.missed ? <p className="missed">{c.missed.map(m => <span key={m} className="tag miss">{m}</span>)}</p> : c.prefs.length > 0 && <p className="hits">{c.prefs.map(p => <span key={p.id} className={p.hit ? 'hit' : ''} title={p.why}>{p.label}<span className="sr">{p.hit ? ' 맞음' : ' 확인 안 됨'}</span></span>)}</p>}
       </div>
