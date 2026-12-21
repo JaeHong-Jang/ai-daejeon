@@ -21,8 +21,9 @@ def _json(name):
 
 JOBS = {j["id"]: j for j in _json("job_profiles.json")}
 PASSERS = _json("passers_sample.json")["표본"]
-VARIANTS = {r["표준역량"]: [r["표준역량"], *filter(None, r["다른표기"].split("|"))] for r in _rows("skills.csv")}
-CERTS = {r["표준역량"] for r in _rows("skills.csv") if r["분류"] == "자격"}
+_skills = _rows("skills.csv")
+VARIANTS = {r["표준역량"]: [r["표준역량"], *filter(None, r["다른표기"].split("|"))] for r in _skills}
+CERTS = {r["표준역량"] for r in _skills if r["분류"] == "자격"}
 
 # 회사 표의 업종 이름이 직무 자료와 다른 것을 맞춘다
 CATEGORY = {"공공·단체": "공공", "전문서비스": "서비스", "도소매": "서비스", "금융": "서비스", "보건·복지": "서비스"}
@@ -113,10 +114,15 @@ for _jid, _pool in POOL.items():
     SORTED[_jid] = {k: sorted(c[k] for c in _pool) for k in ("members", "avg")}
     SORTED[_jid]["hire"] = sorted(c["hires"] / c["members"] for c in _pool)
 
+def tier(c):
+    """경총 신입 평균표의 규모 구분: 300명 이상 0, 30~299명 1, 그 아래 2."""
+    return 0 if c["members"] >= 300 else 1 if c["members"] >= 30 else 2
+
+
 SAME_SIZE_AVG = defaultdict(list)
 for _c in COMPANIES:
     if not _c["capped"]:
-        SAME_SIZE_AVG[0 if _c["members"] >= 300 else 1 if _c["members"] >= 30 else 2].append(_c["avg"])
+        SAME_SIZE_AVG[tier(_c)].append(_c["avg"])
 SAME_SIZE_AVG = {k: sum(v) / len(v) for k, v in SAME_SIZE_AVG.items()}
 
 

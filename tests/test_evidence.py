@@ -87,3 +87,8 @@ def test_tricky_experience_counts(tricky):
     assert r["interns"] == 0
     assert r["certs"] == []
     assert r["awards"] == 0
+
+
+def test_joined_letters_in_pdf_are_found():
+    r = check(lines_of("모터 on/o\ufb00 동작을 REST API로 제어했습니다"), ("REST API", "모터 on/off 동작을 REST API로 제어했습니다"))
+    assert names(r) == {"REST API"}

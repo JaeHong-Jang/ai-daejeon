@@ -1,14 +1,10 @@
 """신입 예상 연봉. 국민연금 고지금액으로 계산한 회사 평균과 경총 규모별 신입 평균을 쓴다."""
-from .data import SAME_SIZE_AVG
+from .data import SAME_SIZE_AVG, tier
 
 # 경총 2023년 전국 신입 평균 연봉(만 원): 300명 이상 / 30~299명 / 5~29명
 BASE = {0: (5001, "300명 이상"), 1: (3595, "30~299명"), 2: (3070, "5~29명")}
 MIN_WAGE = 2588  # 2026년 최저임금 10,320원 × 209시간 × 12개월(만 원)
 FORMULA = "고지금액 ÷ 가입자 ÷ 9.5% × 12"
-
-
-def _tier(c):
-    return 0 if c["members"] >= 300 else 1 if c["members"] >= 30 else 2
 
 
 def estimate(c):
@@ -18,7 +14,7 @@ def estimate(c):
         return {"low": None, "high": None, "avg": c["avg"], "capped": True, "note": "상한 도달 · 이보다 높을 수 있음"}
     if c["avg"] < MIN_WAGE:  # 전체 평균이 최저임금보다 낮으면 시간제가 섞인 회사다
         return {"low": None, "high": None, "avg": c["avg"], "capped": False, "note": "시간제 직원이 많아 추정하지 않음"}
-    t = _tier(c)
+    t = tier(c)
     ratio = min(1.3, max(0.7, c["avg"] / SAME_SIZE_AVG[t]))
     mid = max(BASE[t][0] * ratio, MIN_WAGE / 0.88)  # 범위의 아래쪽이 최저임금보다 낮아지지 않게
     low, high = mid * 0.88, mid * 1.12
@@ -27,7 +23,7 @@ def estimate(c):
 
 
 def basis(c):
-    t = _tier(c)
+    t = tier(c)
     base, label = BASE[t]
     if c["official"]:
         text = f"이 기관이 알리오에 공시한 2025년 신입 초임 {c['official']['pay']:,}만 원입니다. 추정한 값이 아닙니다."

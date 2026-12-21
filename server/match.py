@@ -29,7 +29,7 @@ def cut(job_id, c):
     top = lambda v: f"상위 {max(1, round((1 - v) * 100))}%" if v >= 0.5 else f"하위 {max(1, round(v * 100))}%"
     factors = [
         {"label": "회사 규모", "level": round(size, 2), "text": f"{c['members']:,}명, 이 직무 관련 대전 회사 중 {top(size)}"},
-        {"label": "평균 연봉", "level": round(pay, 2), "text": f"{c['avg']:,}만 원(추정), {top(pay)}"},
+        {"label": "평균 연봉", "level": round(pay, 2), "text": f"전 직원 평균 {c['avg']:,}만 원(추정), {top(pay)}"},
         {"label": "상장·공공", "level": fame, "text": "상장사 또는 공공기관이라 지원자가 몰립니다" if fame else "해당 없음"},
         {"label": "채용 문", "level": round(1 - hire, 2), "text": f"10월 {c['hires']}명 입사" + (", 많이 뽑는 편이라 문턱이 낮습니다" if hire > 0.8 else "")},
     ]
@@ -73,7 +73,7 @@ def card(c, job_id, before, after, prefs, gu):
     keys = ("id", "name", "industry", "gu", "dong", "members", "size", "hires", "leaves", "net", "badges")
     return {
         **{k: c[k] for k in keys}, "cells": n, "band": band(n), "cells_before": cells(before["total"], line, before["gate"]),
-        "salary": salary.estimate(c), "prefs": hits, "prefs_hit": sum(h["hit"] for h in hits), "_gap": after["total"] - line,
+        "salary": salary.estimate(c), "prefs": hits, "prefs_hit": sum(h["hit"] for h in hits),
     }
 
 
@@ -92,6 +92,5 @@ def matches(job_id, have, exp, prefs, gu, added, sort, q, only=""):
     bands = {b: 0 for b in ("안정", "적정", "소신", "도전")}
     for x in found:
         bands[x["band"]] += 1
-        x.pop("_gap")
     shown = [x for x in found if x["band"] == only] if only else found
     return {"score": after, "total": len(found), "bands": bands, "companies": shown[:60]}

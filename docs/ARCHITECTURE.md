@@ -10,10 +10,11 @@ FastAPI 서버 하나가 화면 파일과 API를 같은 주소에서 내보낸�
 희망 직무   ── /api/job ──────▶ search.py   BM25로 가까운 직무를 찾고 Claude가 고름(최대 3개, 없으면 빈 목록)
 역량 보기   ── /api/analyze ──▶ extract.py  [AI] 역량과 인용 → [코드] 원문 대조
 회사 목록   ── /api/matches ──▶ match.py    점수, 합격선, 칸 · salary.py 연봉
-회사 상세   ── /api/company ──▶ match.py    합격선 이유, 연봉 근거, 예시 표본
+회사 상세   ── /api/company ──▶ company.py  합격선 이유, 연봉 근거, 예시 표본
 보완 리포트 ── /api/gap ──────▶ gap.py      [코드] 채우면 오르는 칸 → [AI] 문장
                                   ▲
                                 data.py     data/daejeon_jobs_20261221/ 를 시작할 때 읽음
+                                ai.py       Claude 호출 한 곳: 모델, 시간당 호출 수, 기다리는 시간
 ```
 
 화면이 분석 결과(`have`, `experience`)를 들고 있다가 요청마다 보낸다. 서버에 상태가 없어서 재시작해도 끊기지 않고, 이력서를 서버에 남길 이유도 없다. "채웠다면" 체크는 `added`만 바꿔 다시 부르며 AI를 쓰지 않으므로 바로 바뀐다.

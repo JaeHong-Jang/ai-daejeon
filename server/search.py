@@ -9,8 +9,8 @@ from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
+from .ai import ai_allowed, claude, run
 from .data import DIR, JOBS, VARIANTS, requirements
-from .extract import ai_allowed, claude
 
 log = logging.getLogger("uvicorn.error")
 
@@ -52,7 +52,7 @@ PROMPT = ChatPromptTemplate.from_messages([
 
 def by_ai(text):
     chain = PROMPT | claude(effort="low", max_tokens=1000, timeout=8).with_structured_output(Pick, method="json_schema")
-    return list(dict.fromkeys(chain.invoke({"text": text}).jobs))[:3]
+    return list(dict.fromkeys(run(chain, {"text": text}, 8).jobs))[:3]
 
 
 def jobs(text):

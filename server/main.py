@@ -1,7 +1,6 @@
 """대전 모의지원 서버. 화면 파일과 API를 한 주소에서 내보낸다."""
 from pathlib import Path
 from typing import Literal
-from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -12,17 +11,11 @@ from pydantic import BaseModel, Field
 
 load_dotenv(Path(__file__).with_name(".env"))
 
-from . import cv, extract, gap, match, salary, search  # noqa: E402  (.env를 먼저 읽는다)
-from .data import BASE_MONTH, BY_ID, COMPANIES, DIR, JOBS, PASSERS, POOL, requirements  # noqa: E402
+from . import ai, company, cv, extract, gap, match, search  # noqa: E402  (.env를 먼저 읽는다)
+from .data import BASE_MONTH, BY_ID, COMPANIES, DIR, JOBS  # noqa: E402
 
 app = FastAPI(title="대전 모의지원")
 DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
-SOURCES = [
-    {"label": "국민연금 가입 사업장 내역 2026년 10월", "url": "https://www.data.go.kr/data/15083277/fileData.do"},
-    {"label": "KRX KIND 상장법인목록", "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"},
-]
-
-ALIO = {"label": "알리오 신규채용·신입 초임 공시", "url": "https://www.alio.go.kr/statistics/statisticsDownload.do"}
 
 
 class Line(BaseModel):
@@ -85,7 +78,7 @@ def bad_input(_request, _error):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "companies": len(COMPANIES), "base_month": BASE_MONTH, "ai": extract.ai_ready(), "model": extract.model_name()}
+    return {"ok": True, "companies": len(COMPANIES), "base_month": BASE_MONTH, "ai": ai.ai_ready(), "model": ai.model_name()}
 
 
 @app.get("/api/options")
@@ -133,29 +126,8 @@ def matches(a: Ask):
 
 
 @app.post("/api/company")
-def company(a: AskOne):
-    c, exp = company_of(a), a.experience.model_dump()
-    before, after = match.score(a.job_id, a.have, exp), match.score(a.job_id, [*a.have, *a.added], exp)
-    line, factors = match.cut(a.job_id, c)
-    one = match.card(c, a.job_id, before, after, a.prefs, a.gu)
-    one.pop("_gap")
-    people, owned = PASSERS[a.job_id], {*a.have, *a.added}
-    bars = [{"name": r["name"], "rate": round(sum(r["name"] in p["have"] for p in people) / len(people), 2), "mine": r["name"] in owned} for r in requirements(JOBS[a.job_id])]
-    signals = [
-        {"label": "2026년 10월 입사", "value": f"{c['hires']}명"}, {"label": "2026년 10월 퇴사", "value": f"{c['leaves']}명"},
-        {"label": "직원 수", "value": f"{c['members']:,}명"}, {"label": "업력", "value": f"{c['years']:.0f}년"},
-    ]
-    if c["official"]:
-        signals.append({"label": "2025년 정규직 채용", "value": f"{c['official']['hires']}명 (기관 전체)"})
-    return {
-        **one,
-        "cut": {"line": line, "mine": after["total"], "factors": factors},
-        "salary_basis": salary.basis(c),
-        "signals": signals,
-        "passers": {"sample": True, "n": len(people), "group": f"{JOBS[a.job_id]['이름']} 예시 표본", "bars": bars},
-        "search_url": "https://search.naver.com/search.naver?query=" + quote_plus(f"{c['plain']} 채용"),
-        "sources": SOURCES + [ALIO] if c["official"] else SOURCES,
-    }
+def one_company(a: AskOne):
+    return company.detail(company_of(a), a.job_id, a.have, a.experience.model_dump(), a.prefs, a.gu, a.added)
 
 
 @app.post("/api/gap")
