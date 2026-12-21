@@ -91,7 +91,8 @@ def options():
         "jobs": [{"id": i, "name": j["이름"]} for i, j in JOBS.items()],
         "prefs": [{"id": i, "label": label} for i, label in match.PREFS.items()],
         "gus": ["유성구", "서구", "대덕구", "중구", "동구"],
-        "samples": [{"id": i, "title": t, "job_id": j} for i, (_, t, j) in cv.SAMPLES.items() if cv.sample(i)],
+        "samples": [{"id": i, "title": t, "job_id": j} for i, (_, t, j) in cv.SAMPLES.items()
+                    if cv.sample(i) and not (i == "backend" and cv.sample("maker"))],  # 만든 사람 이력서가 있으면 컴퓨터공학과 예시 자리에 넣는다
     }
 
 

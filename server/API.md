@@ -12,7 +12,7 @@
  "gus":["유성구","서구","대덕구","중구","동구"],
  "samples":[{"id":"backend","title":"컴퓨터공학과 4학년 (가상 인물)","job_id":"backend_web"},{"id":"mechanical","title":"기계공학과 4학년 (가상 인물)","job_id":"mechanical_robot"}]}
 ```
-`samples`의 `maker`(만든 사람 이력서, 이름과 연락처를 가린 글)는 저장소에 없다. 파일 `sample_cvs/maker.md`나 환경변수 `MAKER_CV_B64`(gzip한 뒤 base64)가 있을 때만 나온다.
+`samples`의 `maker`(만든 사람 이력서, 이름과 연락처를 가린 글)는 저장소에 없다. 파일 `sample_cvs/maker.md`나 환경변수 `MAKER_CV_B64`(gzip한 뒤 base64)가 있으면 `backend` 자리에 나온다. `sample=backend` 요청은 목록에 없을 때도 된다.
 
 ## POST /api/cv  (multipart/form-data: `file` 또는 `text` 또는 `sample` 중 하나)
 ```json

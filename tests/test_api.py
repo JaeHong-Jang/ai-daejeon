@@ -1,6 +1,10 @@
 """server/API.md의 약속과 핵심 흐름."""
+import base64
+import gzip
+
 import pytest
 
+from server import cv
 from server.data import COMPANIES
 
 FIELDS = {"id", "name", "industry", "gu", "dong", "members", "size", "hires", "leaves", "net", "cells", "band", "cells_before",
@@ -88,3 +92,16 @@ def test_long_paste_without_line_breaks(api):
 def test_job_search(api, text, want):
     jobs = api.post("/api/job", json={"text": text}).json()["jobs"]
     assert jobs and jobs[0]["id"] == want
+
+
+def test_maker_sample_takes_the_first_place_only_when_present(api, monkeypatch):
+    ids = lambda: [s["id"] for s in api.get("/api/options").json()["samples"]]
+    monkeypatch.setitem(cv.SAMPLES, "maker", ("없는 파일.md", *cv.SAMPLES["maker"][1:]))
+    monkeypatch.delenv("MAKER_CV_B64", raising=False)
+    assert ids() == ["backend", "mechanical"] and api.post("/api/cv", data={"sample": "maker"}).status_code == 404
+    text = "# 이력서\n\n- Python으로 데이터 수집 프로그램을 만들고 결과를 정리했습니다"
+    monkeypatch.setenv("MAKER_CV_B64", base64.b64encode(gzip.compress(text.encode())).decode())
+    assert ids() == ["maker", "mechanical"] and api.post("/api/cv", data={"sample": "maker"}).status_code == 200
+    assert api.post("/api/cv", data={"sample": "backend"}).status_code == 200
+    monkeypatch.setenv("MAKER_CV_B64", "깨진 값")
+    assert ids() == ["backend", "mechanical"]

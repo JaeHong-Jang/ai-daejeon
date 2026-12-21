@@ -50,3 +50,12 @@ def test_line_tells_same_cells_apart(api):
 
 def test_boost_ignores_name_search(api):
     assert ask(api, q="플랜아이")["boost"] == ask(api)["boost"]
+
+
+def test_any_number_of_wishes_can_be_chosen(api):
+    every = ["balance", "mood", "salary", "growth", "stable"]
+    for n in range(len(every) + 1):
+        r = ask(api, prefs=every[:n])
+        assert r["companies"] and all(len(c["prefs"]) == n for c in r["companies"])
+    r = ask(api, prefs=every, must=True)
+    assert all(c["prefs_hit"] == 5 for c in r["companies"]) and (r["total"] >= 5 or r["relax"])

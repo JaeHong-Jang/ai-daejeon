@@ -65,7 +65,7 @@ def test_quote_with_hidden_name_points_to_original():
 
 
 def test_interns_are_counted_by_code(monkeypatch):
-    lines = lines_of("핀테크 회사 개발팀 인턴 (2025.07~2025.08)", "Undergraduate Research Assistant, AIM Lab", "학부연구생으로 참여해 일정표를 만들었습니다", "교학팀에서 1년간 근무했습니다", "같은 연구실에서 연구비를 정리했습니다")
+    lines = lines_of("핀테크 회사 개발팀 인턴 (2025.07~2025.08)", "Undergraduate Research Assistant, Data Lab", "학부연구생으로 참여해 일정표를 만들었습니다", "교학팀에서 1년간 근무했습니다", "같은 연구실에서 연구비를 정리했습니다")
     quotes = [x["text"] for x in lines]
     assert answer(monkeypatch, lines, interns=[*quotes, quotes[0], "이력서에 없는 인턴"])["interns"] == 2
 
