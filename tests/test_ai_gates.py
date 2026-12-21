@@ -22,21 +22,21 @@ class Fake:
 
 def report(monkeypatch, summary, action):
     words = gap.Words(summary=summary, strengths=[], gaps=[gap.Line(name="SQL", text=action)])
-    monkeypatch.setattr(gap, "ai_ready", lambda: True)
+    monkeypatch.setattr(gap, "ai_allowed", lambda: True)
     monkeypatch.setattr(gap, "claude", lambda *a, **k: Fake(lambda _: words))
     r = gap.report(POOL["backend_web"][0], "backend_web", ["REST API", "프로그래밍 언어", "백엔드 프레임워크"], EXP, [], {})
     return r["summary"], next(g["action"] for g in r["gaps"] if g["name"] == "SQL")
 
 
 def test_falls_back_when_ai_fails(monkeypatch):
-    monkeypatch.setattr(extract, "ai_ready", lambda: True)
+    monkeypatch.setattr(extract, "ai_allowed", lambda: True)
     monkeypatch.setattr(extract, "by_ai", lambda *a: (_ for _ in ()).throw(TimeoutError()))
     r = extract.analyze(LINES, "backend_web")
     assert r["mode"] == "rule" and "REST API" in {s["name"] for s in r["skills"]}
 
 
 def test_ai_invented_quote_is_dropped(monkeypatch):
-    monkeypatch.setattr(extract, "ai_ready", lambda: True)
+    monkeypatch.setattr(extract, "ai_allowed", lambda: True)
     monkeypatch.setattr(extract, "by_ai", lambda *a: {**EXP, "found": [
         {"name": "REST API", "quote": "REST API 18개를 설계하고 구현했습니다"}, {"name": "Docker", "quote": "Docker로 배포했습니다"}]})
     r = extract.analyze(LINES, "backend_web")
@@ -62,7 +62,7 @@ def test_forbidden_phrases_are_rejected(monkeypatch, phrase):
 
 
 def test_gap_falls_back_when_ai_fails(monkeypatch):
-    monkeypatch.setattr(gap, "ai_ready", lambda: True)
+    monkeypatch.setattr(gap, "ai_allowed", lambda: True)
     monkeypatch.setattr(gap, "claude", lambda *a, **k: Fake(lambda _: (_ for _ in ()).throw(TimeoutError())))
     r = gap.report(POOL["backend_web"][0], "backend_web", [], EXP, [], {})
     assert r["mode"] == "rule" and r["summary"] and all(g["action"] for g in r["gaps"])

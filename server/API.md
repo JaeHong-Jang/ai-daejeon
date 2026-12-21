@@ -3,7 +3,7 @@
 서버는 이력서를 저장하지 않는다. 화면이 분석 결과(`have`, `experience`)를 들고 있다가 매번 보낸다. 오류는 `{"detail": "사람이 읽을 문장"}`과 4xx.
 
 ## GET /api/health
-`{"ok":true,"companies":2921,"base_month":"2026-10","ai":true,"model":"claude-opus-5-5"}`
+`{"ok":true,"companies":2921,"base_month":"2026-10","ai":true,"model":"claude-sonnet-5-5"}`
 
 ## GET /api/options
 ```json
@@ -23,7 +23,7 @@
 
 ## POST /api/analyze  `{"lines":[...], "job_id":"backend_web"}`
 ```json
-{"mode":"ai","model":"claude-opus-5-5","job":{"id":"backend_web","name":"백엔드·웹 개발"},
+{"mode":"ai","model":"claude-sonnet-5-5","job":{"id":"backend_web","name":"백엔드·웹 개발"},
  "skills":[{"name":"REST API","group":"required","weight":2,"evidence":[{"n":14,"quote":"REST API 18개를 설계하고 구현했습니다"}]}],
  "missing":[{"name":"SQL","group":"required","weight":3,"requirement":"데이터베이스 기본 및 SQL 활용기술","source_url":"https://..."}],
  "dropped":[{"name":"Docker","quote":"Docker 배포 경험","reason":"이력서에 없는 문장이라 뺐습니다"}],
@@ -39,11 +39,11 @@
  "total":288,"bands":{"안정":40,"적정":90,"소신":120,"도전":38},
  "companies":[{"id":15,"name":"(주)예시","industry":"응용 소프트웨어 개발 및 공급업","gu":"유성구","dong":"관평동","members":120,"size":"50~299명",
    "hires":6,"leaves":2,"net":4,"cells":7,"band":"적정","cells_before":5,
-   "salary":{"low":3200,"high":4070,"avg":4100,"capped":false},
+   "salary":{"low":3200,"high":4070,"avg":4100,"capped":false,"note":""},
    "badges":["코스닥 상장","가족친화인증"],
-   "prefs":[{"id":"growth","label":"성장 중","hit":true,"why":"이번 달 4명 늘었습니다"}],"prefs_hit":1}]}
+   "prefs":[{"id":"growth","label":"성장 중","hit":true,"why":"10월에 4명 늘었습니다"}],"prefs_hit":1}]}
 ```
-금액은 만 원/년. `capped:true`면 low/high는 null이고 화면에 "상한 도달 · 이보다 높을 수 있음". `cells_before`는 `added` 없이 계산한 칸(없으면 cells와 같음). `gate:true`는 필수 역량이 절반 미만이라 최대 4칸이라는 뜻. 회사는 최대 60개.
+금액은 만 원/년. low/high가 null이면 범위 대신 `note`를 보여 준다(상한에 닿은 회사, 시간제가 많은 회사). `cells_before`는 `added` 없이 계산한 칸(없으면 cells와 같음). `gate:true`는 필수 역량이 절반 미만이라 최대 4칸이라는 뜻. 회사는 최대 60개.
 구간: 8~10 안정, 6~7 적정, 4~5 소신, 1~3 도전.
 
 ## POST /api/company  요청: matches와 같은 몸통 + `"id":15`
@@ -51,7 +51,7 @@ matches의 회사 항목 전체에 더해:
 ```json
 {"cut":{"line":58.2,"mine":67.8,"factors":[{"label":"회사 규모","level":0.62,"text":"120명, 대전 같은 직무 회사 중 상위 12%"}]},
  "salary_basis":{"text":"회사 평균 4,100만 원(추정) ...","formula":"고지금액 ÷ 가입자 ÷ 9.5% × 12","baseline":3595,"baseline_label":"30~299명 신입 평균(2023년 전국, 경총)"},
- "signals":[{"label":"이번 달 입사","value":"6명"},{"label":"업력","value":"12.4년"}],
+ "signals":[{"label":"2026년 10월 입사","value":"6명"},{"label":"업력","value":"12.4년"}],
  "passers":{"sample":true,"n":24,"group":"백엔드·웹 개발 예시 표본","bars":[{"name":"SQL","rate":0.83,"mine":false}]},
  "search_url":"https://...","sources":[{"label":"국민연금 가입 사업장 내역 2026년 10월","url":"https://www.data.go.kr/data/15083277/fileData.do"}]}
 ```

@@ -144,7 +144,7 @@ def company(a: AskOne):
         "cut": {"line": line, "mine": after["total"], "factors": factors},
         "salary_basis": salary.basis(c),
         "signals": [
-            {"label": "이번 달 입사", "value": f"{c['hires']}명"}, {"label": "이번 달 퇴사", "value": f"{c['leaves']}명"},
+            {"label": "2026년 10월 입사", "value": f"{c['hires']}명"}, {"label": "2026년 10월 퇴사", "value": f"{c['leaves']}명"},
             {"label": "직원 수", "value": f"{c['members']:,}명"}, {"label": "업력", "value": f"{c['years']:.0f}년"},
         ],
         "passers": {"sample": True, "n": len(people), "group": f"{JOBS[a.job_id]['이름']} 예시 표본", "bars": bars},

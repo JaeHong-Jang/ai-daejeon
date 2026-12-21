@@ -8,7 +8,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
 from .data import CERTS, JOBS, requirements
-from .extract import ai_ready, claude
+from .extract import ai_allowed, claude
 from .match import band, cells, cut, score
 
 log = logging.getLogger("uvicorn.error")
@@ -38,7 +38,7 @@ PROMPT = ChatPromptTemplate.from_messages([
 def _action(name, group):
     if name in CERTS:
         return f"{name} 시험 일정을 확인하고 원서를 접수하세요."
-    return f"작은 프로젝트에 {name}을(를) 직접 써 보고, 무엇을 했는지 한 줄로 이력서에 적으세요."
+    return f"{name}: 작은 프로젝트에서 직접 해 보고, 무엇을 했는지 한 줄로 이력서에 적으세요."
 
 
 def _numbers(text):
@@ -69,7 +69,7 @@ def report(c, job_id, have, exp, added, evidence):
     if gaps:
         summary += f" 먼저 채울 것은 {gaps[0]['name']}입니다."
     out = {"mode": "rule", "cells": n, "band": band(n), "summary": summary, "strengths": strengths, "gaps": gaps}
-    return _polish(out, c, job_id) if ai_ready() else out
+    return _polish(out, c, job_id) if ai_allowed() else out
 
 
 def _polish(out, c, job_id):

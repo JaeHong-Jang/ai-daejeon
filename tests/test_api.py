@@ -1,6 +1,8 @@
 """server/API.md의 약속과 핵심 흐름."""
 import pytest
 
+from server.data import COMPANIES
+
 FIELDS = {"id", "name", "industry", "gu", "dong", "members", "size", "hires", "leaves", "net", "cells", "band", "cells_before",
           "salary", "badges", "prefs", "prefs_hit"}
 
@@ -17,7 +19,7 @@ def backend(api):
 
 def test_health(api):
     r = api.get("/api/health").json()
-    assert r["ok"] and r["companies"] == 2921 and r["base_month"] == "2026-10"
+    assert r["ok"] and r["companies"] == len(COMPANIES) and r["base_month"] == "2026-10"
 
 
 def test_core_loop(api, backend):
@@ -77,7 +79,12 @@ def test_long_paste_without_line_breaks(api):
     assert a.status_code == 200, a.text[:200]
 
 
-def test_job_search(api):
-    for text, want in [("서버 개발하고 싶어요", "backend_web"), ("반도체 공정 엔지니어", "semiconductor_process"), ("로봇 설계", "mechanical_robot"),
-                       ("데이터 분석", "data_ai"), ("신약 연구", "bio_pharma_research"), ("품질 관리", "quality_control")]:
-        assert api.post("/api/job", json={"text": text}).json()["jobs"][0]["id"] == want, text
+@pytest.mark.parametrize("text,want", [
+    ("서버 개발하고 싶어요", "backend_web"), ("웹 개발자", "backend_web"), ("반도체 공정 엔지니어", "semiconductor_process"),
+    ("로봇 설계", "mechanical_robot"), ("데이터 분석", "data_ai"), ("AI 개발자", "data_ai"), ("인공지능", "data_ai"),
+    ("신약 연구", "bio_pharma_research"), ("제약 회사 연구원", "bio_pharma_research"), ("품질 관리", "quality_control"),
+    ("연구소 행정", "research_admin"), ("회계 사무", "business_support"),
+])
+def test_job_search(api, text, want):
+    jobs = api.post("/api/job", json={"text": text}).json()["jobs"]
+    assert jobs and jobs[0]["id"] == want

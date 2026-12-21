@@ -62,6 +62,13 @@ COMPANIES = [
 ]
 BY_ID = {c["id"]: c for c in COMPANIES}
 
+# 이름이 같은 법인이 여럿이면 가장 큰 곳에만 상장 표시를 남긴다
+_top = {}
+for _c in sorted((c for c in COMPANIES if c["listed"]), key=lambda c: -c["members"]):
+    if _top.setdefault(_c["plain"], _c) is not _c:
+        _c["listed"] = False
+        _c["badges"] = [b for b in _c["badges"] if not b.endswith("상장")]
+
 
 def _fits(company, job):
     if any(k in company["industry"] for k in job["관련업종키워드"]) or company["category"] in job["관련업종대분류"]:

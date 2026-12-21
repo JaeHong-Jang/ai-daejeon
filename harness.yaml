@@ -17,10 +17,12 @@ folders:
   "harness":          {owner: harness, use: "앱 안 AI의 역할 카드, 순서, 막는 규칙"}
   "docs":             {owner: harness, use: "백엔드 설계(ARCHITECTURE), 화면 설계(DESIGN), 변경 기록"}
   "tests":            {owner: harness, use: "계산 규칙, 근거 대조, API 약속 검사"}
+  "rag":              {owner: harness, use: "AutoRAG로 직무 검색 설정 고르기. 서버와 따로 돈다"}
   "scripts":          {owner: harness, use: "모델 비교"}
   "poster":           {owner: build,   use: "제출용 포스터"}
   "video":            {owner: build,   use: "1분 설명 영상 재료"}
-  # reports, research_notes는 로컬에만 두고 저장소에 올리지 않는다
+  "reports":          {owner: build,   use: "계획서와 조사 보고서"}
+  "research_notes":   {owner: build,   use: "조사 원본 노트"}
 
 artifacts:
   api_contract: "server/API.md"
@@ -31,11 +33,11 @@ artifacts:
 
 # 확인한 것만 true로 바꾼다. 확인 방법은 docs/변경기록.md에 적는다.
 quality_gates:
-  core_loop_works_without_ai: false
-  quotes_all_in_source: false
-  no_invented_skills_on_tricky_cv: false
-  model_chosen_by_eval: false
-  mobile_390_no_scroll: false
-  sample_passers_labelled: false
+  core_loop_works_without_ai: true
+  quotes_all_in_source: true
+  no_invented_skills_on_tricky_cv: true
+  model_chosen_by_eval: true
+  mobile_390_no_scroll: true
+  sample_passers_labelled: true
   no_secret_in_repo: false
   azure_url_checked: false

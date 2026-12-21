@@ -20,7 +20,7 @@ def score(job_id, have, exp):
 
 
 def cut(job_id, c):
-    """회사 합격선(50~100). 규모, 평균 연봉, 상장·공공 여부, 이번 달 채용 비율로 정한다."""
+    """회사 합격선(50~100). 규모, 평균 연봉, 상장·공공 여부, 최근 자료 달의 채용 비율로 정한다."""
     s = SORTED[job_id]
     size, pay = rank(s["members"], c["members"]), rank(s["avg"], c["avg"])
     fame = 1.0 if c["listed"] or c["public"] else 0.0
@@ -31,7 +31,7 @@ def cut(job_id, c):
         {"label": "회사 규모", "level": round(size, 2), "text": f"{c['members']:,}명, 이 직무 관련 대전 회사 중 {top(size)}"},
         {"label": "평균 연봉", "level": round(pay, 2), "text": f"{c['avg']:,}만 원(추정), {top(pay)}"},
         {"label": "상장·공공", "level": fame, "text": "상장사 또는 공공기관이라 지원자가 몰립니다" if fame else "해당 없음"},
-        {"label": "채용 문", "level": round(1 - hire, 2), "text": f"이번 달 {c['hires']}명 입사" + (", 많이 뽑는 편이라 문턱이 낮습니다" if hire > 0.8 else "")},
+        {"label": "채용 문", "level": round(1 - hire, 2), "text": f"10월 {c['hires']}명 입사" + (", 많이 뽑는 편이라 문턱이 낮습니다" if hire > 0.8 else "")},
     ]
     return round(50 + 50 * level, 1), factors
 
@@ -51,12 +51,12 @@ def preference(pid, c, job_id, gu):
         return bool(why), f"{why}을 받은 회사입니다" if why else "확인할 수 있는 인증이 없습니다"
     if pid == "mood":
         rate = 100 * c["leaves"] / c["members"]
-        return rate <= 1.5, f"이번 달 퇴사 {c['leaves']}명({rate:.1f}%)" + (", 적은 편입니다" if rate <= 1.5 else "")
+        return rate <= 1.5, f"10월 퇴사 {c['leaves']}명({rate:.1f}%)" + (", 적은 편입니다" if rate <= 1.5 else "")
     if pid == "salary":
         p = rank(SORTED[job_id]["avg"], c["avg"])
         return p >= 0.7, f"평균 연봉 추정이 이 직무 회사 중 상위 {max(1, round((1 - p) * 100))}%" if p >= 0.7 else "평균 연봉 추정이 상위 30%에 들지 않습니다"
     if pid == "growth":
-        return c["net"] > 0, f"이번 달 {c['net']}명 늘었습니다" if c["net"] > 0 else f"이번 달 순증 {c['net']}명"
+        return c["net"] > 0, f"10월에 {c['net']}명 늘었습니다" if c["net"] > 0 else f"10월 순증 {c['net']}명"
     if pid == "stable":
         ok = c["years"] >= 10 and (c["listed"] or c["public"] or c["members"] >= 100)
         return ok, f"업력 {c['years']:.0f}년, {c['members']:,}명"

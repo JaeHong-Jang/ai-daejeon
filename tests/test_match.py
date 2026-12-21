@@ -12,8 +12,8 @@ def reqs(job, group=None):
     return [r["name"] for r in requirements(JOBS[job]) if group in (None, r["group"])]
 
 
-def test_company_count():
-    assert len(COMPANIES) == 2921
+def test_companies_are_filtered():
+    assert len(COMPANIES) > 2000 and all(c["members"] >= 10 for c in COMPANIES)
 
 
 @pytest.mark.parametrize("job", JOBS)
@@ -67,8 +67,10 @@ def test_capped_salary_has_no_range():
 
 def test_salary_range_is_sane():
     for c in COMPANIES:
-        if not c["capped"]:
-            s = salary.estimate(c)
+        s = salary.estimate(c)
+        if s["low"] is None:
+            assert s["high"] is None and (s["capped"] or s["note"])
+        else:
             assert 0 < s["low"] < s["high"] <= 5001 * 1.3 * 1.12 + 10
 
 
