@@ -14,7 +14,8 @@ FastAPI 서버 하나가 화면 파일과 API를 같은 주소에서 내보낸�
 보완 리포트 ── /api/gap ──────▶ gap.py      [코드] 채우면 오르는 칸 → [AI] 문장
                                   ▲
                                 data.py     data/daejeon_jobs_20261221/ 를 시작할 때 읽음
-                                ai.py       Claude 호출 한 곳: 모델, 시간당 호출 수, 기다리는 시간
+                                ai.py       Claude 호출 한 곳: 모델, 시간당 호출 수, 기다리는 시간, 끊기면 쉬기
+                                private.py  Claude에 보내기 전에 이름, 연락처, 주소, 개인 링크를 ○로 가림
 ```
 
 화면이 분석 결과(`have`, `experience`)를 들고 있다가 요청마다 보낸다. 서버에 상태가 없어서 재시작해도 끊기지 않고, 이력서를 서버에 남길 이유도 없다. "채웠다면" 체크는 `added`만 바꿔 다시 부르며 AI를 쓰지 않으므로 바로 바뀐다.
@@ -27,10 +28,13 @@ React 19와 Vite로 만들고 스타일은 순수 CSS다. 화면은 `web/src/scr
 
 | 파일 | 화면 |
 |---|---|
-| `Upload.jsx` · `Working.jsx` | 올리기와 첫 화면 · 분석 중 |
+| `Side.jsx` | 왼쪽 메뉴와 "지금 할 일" |
+| `Upload.jsx` · `Working.jsx` | 이력서 올리기 · 분석하며 원문에 줄 긋기 |
 | `Skills.jsx` | 내 역량과 근거 문장 |
-| `Results.jsx` | 결과 대시보드: 숫자 칸 네 개, 조건, 회사 목록 |
-| `Company.jsx` | 회사 상세와 "채웠다면" |
+| `Overview.jsx` | 한눈에 보기: 숫자 칸 네 개, 먼저 볼 회사, 위치별 지도 |
+| `Results.jsx` · `Company.jsx` | 회사 찾기 · 회사 상세와 "채웠다면" |
+| `Pay.jsx` · `Plan.jsx` | 연봉 비교 · 채울 역량 |
+| `About.jsx` | 왜 만들었는지, 계산 방법, 자료 출처 |
 | `Counsel.jsx` | 상담사와 같이 보는 한 장. 이미 받은 결과만 쓰므로 새 요청이 없다 |
 
 ## AI와 코드의 경계
@@ -42,7 +46,7 @@ React 19와 Vite로 만들고 스타일은 순수 CSS다. 화면은 `web/src/scr
 | 설명 문장 | AI (`gap`) | 새 숫자나 금지 표현이 있으면 정해 둔 문장을 쓴다 |
 | AI가 멈춤, 키 없음 | 코드 | 역량 사전과 정해 둔 문장으로 같은 형식을 준다 |
 
-선언은 [harness/harness.yaml](../harness/harness.yaml), 역할 설명은 `harness/agents/`에 있다.
+전체 그림은 [harness/README.md](../harness/README.md), 선언은 [harness/harness.yaml](../harness/harness.yaml), 역할 설명은 `harness/agents/`에 있다.
 
 ## 계산
 
@@ -79,5 +83,6 @@ GitHub `main` → Azure App Service(Python). 화면은 미리 빌드한 `web/dis
 
 - 입사·퇴사는 한 달치라 흔들릴 수 있다. 분위기 신호는 짐작이며 후기가 아니다.
 - 그림으로 된 PDF는 읽지 못한다. 글을 붙여 넣으라고 안내한다.
+- AI는 연달아 두 번 끊기면 60초 동안 부르지 않고 바로 다른 길로 답한다. 고장별로 하는 일은 [끊김 규칙](../harness/policies/failure-policy.md)에 있다.
 - AI는 다시 묻는 시간까지 합쳐 역량 찾기 30초, 보완 설명 25초, 직무 찾기 8초만 기다린다. 넘으면 사전 방식, 정해 둔 문장, 검색 순서로 답한다. 공개 주소라 AI 호출은 한 시간 150번으로 막아 두었고, 넘어도 같은 방식으로 답한다.
 - 상담사가 여러 사람의 결과를 모아 보는 기능은 없다. 이력서를 저장하지 않기 때문에 한 사람씩 넣고 "상담용 한 장"을 인쇄한다.
