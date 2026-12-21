@@ -17,7 +17,7 @@ export default function Side({ page, go, analysis, total, boost, health, busy })
   return (
     <aside className="side">
       <button className="brand" onClick={() => go('upload')}>
-        <img src="/mark.svg" alt="" width="38" height="38" />
+        <img src="/mark.svg?v=2" alt="" width="38" height="38" />
         <strong>대전 모의지원</strong>
       </button>
       <div className="todo">
