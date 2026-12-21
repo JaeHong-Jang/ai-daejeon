@@ -44,8 +44,12 @@ def _company(i, r):
         badges.append("청년일자리 강소기업")
     if r["연구소기업"]:
         badges.append("연구소기업")
+    if r["대기업집단"]:
+        badges.append("대기업집단")
+    if r["인원기준"].startswith("전국"):  # 본사에서 신고해 대전 인원을 따로 알 수 없는 회사
+        badges.append("전국 인원 기준")
     return {
-        "id": i, "name": r["회사명(원문)"], "plain": r["회사명(정규화)"], "industry": r["업종명"],
+        "id": i, "name": r["회사명(원문)"].removesuffix(" [전국 인원]"), "plain": r["회사명(정규화)"], "industry": r["업종명"],
         "category": CATEGORY.get(r["업종대분류"], r["업종대분류"]), "gu": r["시군구"], "dong": r["법정동"],
         "members": n, "size": next(label for low, label in SIZES if n >= low),
         "hires": int(r["신규취득"]), "leaves": int(r["상실"]), "net": int(r["순증"]),
