@@ -5,6 +5,8 @@ from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -72,6 +74,11 @@ def company_of(a):
     if a.id not in BY_ID:
         raise HTTPException(404, "회사를 찾지 못했습니다.")
     return BY_ID[a.id]
+
+
+@app.exception_handler(RequestValidationError)
+def bad_input(_request, _error):
+    return JSONResponse({"detail": "보낸 내용을 확인해 주세요."}, 422)
 
 
 @app.get("/api/health")

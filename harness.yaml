@@ -9,21 +9,20 @@ project:
     feature_freeze: "2026-12-21T16:40+09:00"
     submit: "2026-12-21T17:00+09:00"
 
-# owner: build = 서버·화면·배포 세션, harness = 하네스·설계·AI·검증 세션
+# owner: build = 서버·화면·배포 세션(커밋과 푸시도 여기서만), harness = 하네스·설계 문서·검증 세션
 folders:
   "server":           {owner: build,   use: "FastAPI. 계산과 자료 읽기. 화면과의 약속은 server/API.md"}
   "web":              {owner: build,   use: "React 화면 소스와 빌드 결과(web/dist)"}
   "data":             {owner: build,   use: "앱이 읽는 자료. 고치면 README의 출처와 개수도 같이 고친다"}
-  "harness":          {owner: harness, use: "앱 안 AI 역할 카드와 규칙. 서버가 이 파일을 읽어 쓴다"}
+  "harness":          {owner: harness, use: "앱 안 AI의 역할 카드, 순서, 막는 규칙"}
   "docs":             {owner: harness, use: "백엔드 설계(ARCHITECTURE), 화면 설계(DESIGN), 변경 기록"}
-  "tests":            {owner: harness, use: "계산 규칙과 API 약속 검사"}
+  "tests":            {owner: harness, use: "계산 규칙, 근거 대조, API 약속 검사"}
+  "scripts":          {owner: harness, use: "모델 비교"}
   "poster":           {owner: build,   use: "제출용 포스터"}
   "video":            {owner: build,   use: "1분 설명 영상 재료"}
-  "reports":          {owner: build,   use: "계획서와 조사 보고서"}
-  "research_notes":   {owner: build,   use: "조사 원본 노트"}
+  # reports, research_notes는 로컬에만 두고 저장소에 올리지 않는다
 
 artifacts:
-  plan: "reports/대전_청년_기업매칭_당일_구현계획.md"
   api_contract: "server/API.md"
   backend_design: "docs/ARCHITECTURE.md"
   frontend_design: "docs/DESIGN.md"

@@ -41,6 +41,14 @@ def _pages(name, blob):
     raise CvError("PDF, DOCX, TXT, MD 파일만 읽을 수 있습니다.")
 
 
+def _sentences(text):
+    """줄바꿈 없이 붙여 넣은 긴 글은 문장으로 나눈다."""
+    if len(text) <= 160:
+        return [text]
+    parts = [p for p in re.split(r"(?<=[.!?])\s+", text) if p]
+    return [p[i:i + 1000] for p in parts for i in range(0, len(p), 1000)]
+
+
 def _lines(pages):
     out, page = [], 0
     for text in pages:
@@ -60,7 +68,8 @@ def _lines(pages):
                 kind, t = f"h{len(head[1])}", head[2]
             elif item:
                 kind, t = "li", item[1]
-            out.append({"n": len(out) + 1, "page": page, "text": t.replace("**", ""), "kind": kind})
+            for part in _sentences(t.replace("**", "")):
+                out.append({"n": len(out) + 1, "page": page, "text": part, "kind": kind})
     return out
 
 

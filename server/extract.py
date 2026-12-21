@@ -78,7 +78,7 @@ def _pattern(word):
     return re.compile(left + w + right, re.I)
 
 
-NOT_DONE = re.compile(r"않았|않고|못했|아직|계획|예정|준비 중|팀원이|팀장이|필기 합격|과목")
+NOT_DONE = re.compile(r"않았|못했|아직|계획이|계획입|할 계획|배울|예정|준비 중|공부 중|배우는 중|적이 없|팀원이|팀장이|필기 합격|과목")
 
 LANGUAGE = re.compile(r"TOEIC|토익|TOEFL|토플|OPIc|오픽|TEPS|텝스|JLPT|HSK|어학", re.I)
 

@@ -2,6 +2,7 @@
 import json
 import logging
 import re
+from pathlib import Path
 
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
@@ -11,6 +12,7 @@ from .extract import ai_ready, claude
 from .match import band, cells, cut, score
 
 log = logging.getLogger("uvicorn.error")
+FORBIDDEN = json.loads((Path(__file__).resolve().parent.parent / "harness/policies/forbidden-phrases.json").read_text(encoding="utf-8"))["표현"]
 
 
 class Line(BaseModel):
@@ -35,7 +37,7 @@ PROMPT = ChatPromptTemplate.from_messages([
 
 def _action(name, group):
     if name in CERTS:
-        return f"{name} 시험 일정을 확인하고 응시 계획을 이력서에 적을 수 있게 준비하세요."
+        return f"{name} 시험 일정을 확인하고 원서를 접수하세요."
     return f"작은 프로젝트에 {name}을(를) 직접 써 보고, 무엇을 했는지 한 줄로 이력서에 적으세요."
 
 
@@ -81,7 +83,8 @@ def _polish(out, c, job_id):
     except Exception as e:
         log.warning("AI 설명 실패, 정해 둔 문장을 씁니다: %s", type(e).__name__)
         return out
-    ok = lambda t: bool(t.strip()) and _numbers(t) <= _numbers(facts)  # 없던 숫자가 나오면 쓰지 않는다
+    # 없던 숫자나 합격을 약속하는 표현이 나오면 정해 둔 문장을 쓴다
+    ok = lambda t: bool(t.strip()) and _numbers(t) <= _numbers(facts) and not any(f in t for f in FORBIDDEN)
     if ok(w.summary):
         out["summary"] = w.summary
     for items, lines, key in ((out["strengths"], w.strengths, "text"), (out["gaps"], w.gaps, "action")):

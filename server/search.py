@@ -28,5 +28,7 @@ def jobs(text):
             continue
         hit = found.setdefault(d.metadata["job"], {"score": 0, "why": d.metadata["name"]})
         hit["score"] += 1 / (place + 5)
+    for jid, hit in found.items():  # 직무 이름과 글자가 겹치면 앞세운다
+        hit["score"] += 0.2 * len(words & set(pairs(JOBS[jid]["이름"])))
     best = sorted(found.items(), key=lambda x: -x[1]["score"])[:3]
     return [{"id": j, "name": JOBS[j]["이름"], "why": h["why"]} for j, h in best]
