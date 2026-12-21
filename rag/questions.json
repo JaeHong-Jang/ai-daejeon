@@ -1,0 +1,23 @@
+{
+ "설명": "학생이 희망 직무 칸에 쓸 법한 말과 맞는 직무. 개발은 설정을 고를 때, 최종은 고른 뒤 한 번만 쓴다. 모두 직접 지은 문장이다.",
+ "개발": [
+  ["서버 만드는 일", "backend_web"], ["스프링으로 API 개발", "backend_web"], ["웹 서비스 개발자가 되고 싶어요", "backend_web"], ["홈페이지 화면도 만들고 디비도 다뤄요", "backend_web"], ["자바 개발", "backend_web"],
+  ["머신러닝 모델 만들기", "data_ai"], ["파이썬으로 데이터 분석", "data_ai"], ["딥러닝 연구", "data_ai"], ["챗봇 만드는 일", "data_ai"], ["통계 분석하는 일", "data_ai"],
+  ["반도체 공정", "semiconductor_process"], ["반도체 장비 회사", "semiconductor_process"], ["전자회로 설계", "semiconductor_process"], ["웨이퍼 식각 공정 관리", "semiconductor_process"], ["클린룸에서 일하는 직무", "semiconductor_process"],
+  ["기계 설계", "mechanical_robot"], ["로봇 만드는 회사", "mechanical_robot"], ["솔리드웍스로 도면 그리기", "mechanical_robot"], ["캐드 쓰는 일", "mechanical_robot"], ["자동화 장비 제어", "mechanical_robot"],
+  ["바이오 연구원", "bio_pharma_research"], ["세포 배양 실험", "bio_pharma_research"], ["제약회사 연구소", "bio_pharma_research"], ["유전자 분석 실험", "bio_pharma_research"], ["신약 개발", "bio_pharma_research"],
+  ["품질 관리", "quality_control"], ["불량 원인 찾는 일", "quality_control"], ["제품 검사하는 일", "quality_control"], ["ISO 인증 담당", "quality_control"], ["측정 장비로 치수 검사", "quality_control"],
+  ["연구소 행정직", "research_admin"], ["출연연 행정", "research_admin"], ["연구비 정산", "research_admin"], ["국가 연구과제 관리", "research_admin"], ["카이스트 교직원", "research_admin"],
+  ["회계 쪽 사무직", "business_support"], ["총무나 인사", "business_support"], ["엑셀 쓰는 사무직", "business_support"], ["경영지원팀", "business_support"], ["세금계산서 처리하는 일", "business_support"]
+ ],
+ "최종": [
+  ["백엔드 개발자", "backend_web"], ["앱 서버랑 데이터베이스 구축", "backend_web"], ["Node.js로 서비스 개발", "backend_web"],
+  ["데이터 사이언티스트", "data_ai"], ["인공지능 엔지니어", "data_ai"], ["이미지 인식 모델 개발", "data_ai"],
+  ["반도체 설비 엔지니어", "semiconductor_process"], ["전기전자 전공 살리는 일", "semiconductor_process"], ["증착 공정 개발", "semiconductor_process"],
+  ["기구 설계 엔지니어", "mechanical_robot"], ["로봇팔 제어", "mechanical_robot"], ["3D 모델링으로 부품 설계", "mechanical_robot"],
+  ["생명공학 실험", "bio_pharma_research"], ["단백질 분석하는 연구원", "bio_pharma_research"], ["의약품 개발", "bio_pharma_research"],
+  ["품질보증 담당자", "quality_control"], ["공정 불량률 줄이는 일", "quality_control"], ["제조 회사 품질팀", "quality_control"],
+  ["연구 지원 부서", "research_admin"], ["연구과제 예산 관리", "research_admin"], ["과학기술 연구원 행정", "research_admin"],
+  ["재무 회계", "business_support"], ["사무 보조", "business_support"], ["인사팀에서 일하고 싶어요", "business_support"]
+ ]
+}

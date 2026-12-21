@@ -4,9 +4,9 @@ version: 0.1.0
 
 llm:
   provider: claude                # 키가 없거나 호출이 실패하면 사전 방식(rule)으로 대신한다
-  model: claude-opus-5-5          # 기본값. 환경 변수 CLAUDE_MODEL이 우선
-  candidates: [claude-opus-5-5, claude-sonnet-5-5]
-  compare: scripts/compare_models.py   # 이긴 쪽을 CLAUDE_MODEL에 넣는다
+  model: claude-sonnet-5-5        # 비교에서 이긴 쪽. 환경 변수 CLAUDE_MODEL이 우선
+  candidates: [claude-sonnet-5-5, claude-opus-5-5]
+  compare: scripts/compare_models.py   # 결과는 docs/모델비교_결과.json
 
 agents:
   - {id: extract, name: 역량 찾기, card: agents/extract.md, code: server/extract.py, effort: medium, timeout_s: 45}
@@ -14,6 +14,8 @@ agents:
 
 # by: ai 말고는 모두 코드가 한다. 순서는 코드가 정하고 AI는 바꾸지 않는다.
 flows:
+  job:                            # POST /api/job · AI 0회
+    - {step: 희망 직무 한 줄로 가까운 직무 찾기, by: code, retriever: LangChain BM25, chosen_by: rag/run_autorag.py}
   analyze:                        # POST /api/analyze · AI 1회
     - {step: 역량과 인용 찾기, by: ai, agent: extract}
     - {step: 인용을 원문과 대조, by: code, gate: quote}

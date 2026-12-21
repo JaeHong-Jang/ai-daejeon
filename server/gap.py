@@ -30,6 +30,7 @@ PROMPT = ChatPromptTemplate.from_messages([
     ("system", """대학생의 모의지원 결과를 쉬운 존댓말로 설명합니다.
 - 주어진 결과에 있는 숫자와 사실만 씁니다. 숫자를 새로 만들지 않습니다.
 - 합격이나 불합격을 약속하지 않습니다. 회사가 무엇을 원한다고 단정하지 않습니다.
+- '공고'라는 말을 쓰지 않습니다. 요건은 이 회사가 아니라 같은 직무의 공개 자료에서 온 것입니다.
 - 다음 행동은 재학생이 몇 주 안에 시작할 수 있는 일 하나로 씁니다. 특정 강의나 기관 이름은 쓰지 않습니다."""),
     ("human", "{facts}"),
 ])
@@ -76,7 +77,7 @@ def _polish(out, c, job_id):
     facts = json.dumps({
         "직무": JOBS[job_id]["이름"], "회사": c["name"], "지금": f"{out['cells']}칸 {out['band']}", "요약": out["summary"],
         "강점": [{"역량": s["name"], "이력서 문장": s["quote"]} for s in out["strengths"]],
-        "보완": [{"역량": g["name"], "공개 공고의 요건": g["requirement"], "채우면": f"{g['to_cells']}칸 {g['to_band']}"} for g in out["gaps"]],
+        "보완": [{"역량": g["name"], "직무 공통 요건": g["requirement"], "채우면": f"{g['to_cells']}칸 {g['to_band']}"} for g in out["gaps"]],
     }, ensure_ascii=False)
     try:
         w = (PROMPT | claude(effort="low", max_tokens=3000, timeout=25).with_structured_output(Words, method="json_schema")).invoke({"facts": facts})
