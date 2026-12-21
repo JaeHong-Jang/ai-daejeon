@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, FileText, Lock, Play, Search, Upload as UploadIcon, X } from 'lucide-react'
+import { ArrowRight, FileText, Lock, Play, Search, Upload as UploadIcon } from 'lucide-react'
 import { api } from '../api.js'
 import { Failed, PrefPicker, SectionHead } from '../parts.jsx'
 
@@ -68,9 +68,9 @@ export default function Upload({ options, cfg, setCfg, start }) {
             </div>
           ) : input?.file ? (
             <div className="picked-file">
-              <FileText size={22} aria-hidden />
+              <FileText size={30} aria-hidden />
               <span><b>{input.file.name}</b><small>{Math.max(1, Math.round(input.file.size / 1024)).toLocaleString()}KB</small></span>
-              <button type="button" className="icon" aria-label="파일 빼기" onClick={() => setInput(null)}><X size={18} /></button>
+              <button type="button" className="outline" onClick={() => setInput(null)}>파일 빼기</button>
             </div>
           ) : (
             <button type="button" className={`drop ${over ? 'over' : ''}`} onClick={() => picker.current.click()}

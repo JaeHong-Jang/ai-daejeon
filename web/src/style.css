@@ -141,8 +141,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy)}
 .paste{display:grid;gap:8px}
 .paste{grid-template-rows:auto 1fr}
 .paste textarea{min-height:240px;height:100%;padding:12px 14px;line-height:1.6;resize:vertical}
-.picked-file{display:flex;align-items:center;gap:12px;padding:18px;border:1px solid var(--navy);border-radius:11px;background:var(--blue-bg)}
-.picked-file span{display:grid;min-width:0;margin-right:auto}
+.picked-file{flex:1;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;border:1px solid var(--navy);border-radius:11px;background:var(--blue-bg);text-align:center}
+.picked-file span{display:grid;min-width:0;max-width:100%}
 .icon{padding:8px;border-radius:8px}
 .icon:hover{background:#fff}
 .paste-toggle{justify-self:start}
