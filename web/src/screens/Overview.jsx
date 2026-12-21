@@ -9,12 +9,17 @@ export default function Overview({ options, body, analysis, matches, jobTotal, g
   if (!data) return error ? <Failed error={error} /> : <Loading>대전 회사를 맞추는 중입니다</Loading>
   const { score, bands, boost, companies, total } = data
   const good = bands['안정'] + bands['적정']
+  const added = body.added.length > 0
   const most = Math.max(1, ...(gu ?? []).map(g => g.good))
   return (
     <div className="stack">
+      <div className="page-head">
+        <h1>{score.gate ? '필수 역량을 절반 이상 채우면 넣어 볼 회사가 생깁니다' : `${added ? '채웠다면 ' : ''}대전 회사 ${total}곳 중 ${good}곳의 기준선을 넘었습니다`}</h1>
+        <p>{score.gate ? '필수 역량이 절반이 안 되면 어느 회사든 4칸까지만 나옵니다.' : '기준선을 넘은 회사가 안정·적정, 못 넘은 회사가 소신·도전입니다. 기준선은 회사마다 다른 추정 점수입니다.'}</p>
+      </div>
       <section className="kpis" aria-label="요약">
-        <button className="kpi" onClick={() => go('about')}><h3>내 점수</h3><p className="num">{Math.round(score.total)}<small>점</small></p><p>{score.gate ? '필수 역량이 절반이 안 돼 최대 4칸' : `${analysis.job.name} 기준`}</p></button>
-        <button className="kpi" onClick={() => go('results')}><h3>안정·적정 회사</h3><p className="num">{good}<small>곳</small></p><p>대전 회사 {total}곳 가운데</p></button>
+        <button className="kpi" onClick={() => go('about')}><h3>내 점수</h3><p className="num">{Math.round(score.total)}<small>점</small></p><p>{score.gate ? '필수 역량이 절반이 안 돼 최대 4칸' : `${analysis.job.name}, 100점 만점`}</p></button>
+        <button className="kpi" onClick={() => go('results')}><h3>안정·적정 회사</h3><p className="num">{good}<small>곳</small></p><p>기준선을 넘은 회사</p></button>
         <button className="kpi" onClick={() => go('skills')}><h3>근거가 있는 역량</h3><p className="num">{analysis.skills.length}<small>개</small></p><p>직무 역량 {analysis.skills.length + analysis.missing.length}개 가운데</p></button>
         <button className="kpi" onClick={() => go('plan')}><h3>먼저 채울 역량</h3><p className="num word">{boost?.name ?? '없음'}</p><p>{!boost ? '모두 갖췄습니다' : boost.to > boost.from && boost.from === good ? `안정·적정이 ${boost.to}곳으로 늘어납니다` : '점수가 가장 많이 오릅니다'}</p></button>
       </section>

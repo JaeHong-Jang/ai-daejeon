@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BookOpen, Building2, Coins, FileUp, LayoutDashboard, ListChecks, Printer, ScanSearch } from 'lucide-react'
 
 // 왼쪽 메뉴. 이력서 → 회사 → 준비 → 참고 순서로 묶는다. 이력서를 올리기 전에는 결과 메뉴가 잠긴다.
@@ -10,6 +11,7 @@ export const MENU = [
 export const LABEL = Object.fromEntries(MENU.flatMap(([, items]) => items.map(([id, label]) => [id, label])))
 
 export default function Side({ page, go, analysis, total, boost, health, busy }) {
+  useEffect(() => { document.querySelector('.nav[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [page]) // 휴대폰에서 지금 메뉴가 화면 밖에 있지 않게
   const open = id => id === 'upload' || id === 'about' || Boolean(analysis)
   const count = { skills: analysis?.skills.length, results: total, plan: analysis?.missing.length }
   return (
@@ -21,8 +23,8 @@ export default function Side({ page, go, analysis, total, boost, health, busy })
       <div className="todo">
         <small>지금 할 일</small>
         <b>{busy ? '이력서를 분석하고 있습니다' : !analysis ? '이력서를 올려 주세요'
-          : boost ? <>{boost.name}부터 채워 보세요{boost.to > boost.from && <>. 안정·적정 회사가 {boost.from}곳에서 {boost.to}곳이 돼요</>}</>
-          : '이 직무의 역량이 모두 있어요. 넣어 볼 회사를 골라 보세요'}</b>
+          : boost ? <>{boost.name}부터 채워 보세요{boost.to > boost.from && <>. <span>안정·적정 {boost.from}곳 → {boost.to}곳</span></>}</>
+          : '이 직무의 역량이 모두 있습니다. 넣어 볼 회사를 골라 보세요'}</b>
         {analysis && !busy && <button className="outline" onClick={() => go(boost ? 'plan' : 'results')}>{boost ? '채울 역량 보기' : '회사 찾기'}</button>}
       </div>
       <nav aria-label="주 메뉴">

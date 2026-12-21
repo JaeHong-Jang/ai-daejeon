@@ -149,10 +149,11 @@ export function CvPaper({ lines, quotes = [], focus, labels }) {
 
 // 회사 목록 표. short는 첫 화면용으로 열을 줄인다.
 export function CompanyTable({ list, open, short, score }) {
+  const wants = !short && list.some(c => c.missed || c.prefs.length)
   return (
     <div className="scroll-x">
       <table className={`firms ${short ? 'short' : ''}`}>
-        <thead><tr><th scope="col">회사</th><th scope="col">위치</th><th scope="col">모의 결과</th><th scope="col">예상 신입 연봉</th>{!short && <><th scope="col">원하는 조건</th><th scope="col">10월 인원</th></>}</tr></thead>
+        <thead><tr><th scope="col">회사</th><th scope="col">위치</th><th scope="col">모의 결과</th><th scope="col">신입 연봉(추정)</th>{wants && <th scope="col">원하는 조건</th>}{!short && <th scope="col">10월 인원</th>}</tr></thead>
         <tbody>
           {list.map(c => (
             <tr key={c.id} className="company" onClick={() => open(c.id)}>
@@ -160,12 +161,8 @@ export function CompanyTable({ list, open, short, score }) {
               <td>{c.gu}</td>
               <td className="cells"><b>{c.cells}칸</b> <BandTag band={c.band} />{c.cells > c.cells_before && <small>채우기 전 {c.cells_before}칸</small>}{c.line != null && !short && <small>기준선 {c.line}점{score != null && `, 내 점수가 ${Math.abs(score - c.line).toFixed(1)}점 ${score >= c.line ? '위' : '아래'}`}</small>}</td>
               <td><Salary salary={c.salary} /></td>
-              {!short && (
-                <>
-                  <td className="wants">{c.missed ? c.missed.map(m => <span key={m} className="tag miss">{m}</span>) : c.prefs.length ? c.prefs.map(p => <span key={p.id} className={p.hit ? 'hit' : ''} title={p.why}>{p.hit ? '✓' : '–'} {p.label}</span>) : c.badges.slice(0, 2).map(b => <span key={b}>{b}</span>)}</td>
-                  <td className={c.net > 0 ? 'plus' : ''}>{c.net === 0 ? '그대로' : `${c.net > 0 ? '+' : '−'}${Math.abs(c.net)}명`}</td>
-                </>
-              )}
+              {wants && <td className="wants">{c.missed ? c.missed.map(m => <span key={m} className="tag miss">{m}</span>) : c.prefs.map(p => <span key={p.id} className={p.hit ? 'hit' : ''} title={p.why}>{p.hit ? '✓' : '–'} {p.label}</span>)}</td>}
+              {!short && <td className={c.net > 0 ? 'plus' : ''}><span className="phone">10월 인원 </span>{c.net === 0 ? '그대로' : `${c.net > 0 ? '+' : '−'}${Math.abs(c.net)}명`}</td>}
             </tr>
           ))}
         </tbody>
