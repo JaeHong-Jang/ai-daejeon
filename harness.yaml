@@ -1,0 +1,42 @@
+# 폴더 계약과 역할. 새 폴더를 만들면 여기에 먼저 적는다.
+project:
+  name: "대전 × AI 120분 해커톤"
+  item: "대전 모의지원 (이력서 → 대전 회사별 칸, 예상 연봉, 보완점)"
+  core_loop: "이력서를 올리면 대전 회사별로 내 칸이 나오고, 부족한 역량을 채우면 칸이 바로 오른다"
+  deadlines:
+    build_start: "2026-12-21T15:00+09:00"
+    ai_attached: "2026-12-21T16:25+09:00"
+    feature_freeze: "2026-12-21T16:40+09:00"
+    submit: "2026-12-21T17:00+09:00"
+
+# owner: build = 서버·화면·배포 세션, harness = 하네스·설계·AI·검증 세션
+folders:
+  "server":           {owner: build,   use: "FastAPI. 계산과 자료 읽기. 화면과의 약속은 server/API.md"}
+  "web":              {owner: build,   use: "React 화면 소스와 빌드 결과(web/dist)"}
+  "data":             {owner: build,   use: "앱이 읽는 자료. 고치면 README의 출처와 개수도 같이 고친다"}
+  "harness":          {owner: harness, use: "앱 안 AI 역할 카드와 규칙. 서버가 이 파일을 읽어 쓴다"}
+  "docs":             {owner: harness, use: "백엔드 설계(ARCHITECTURE), 화면 설계(DESIGN), 변경 기록"}
+  "tests":            {owner: harness, use: "계산 규칙과 API 약속 검사"}
+  "poster":           {owner: build,   use: "제출용 포스터"}
+  "video":            {owner: build,   use: "1분 설명 영상 재료"}
+  "reports":          {owner: build,   use: "계획서와 조사 보고서"}
+  "research_notes":   {owner: build,   use: "조사 원본 노트"}
+
+artifacts:
+  plan: "reports/대전_청년_기업매칭_당일_구현계획.md"
+  api_contract: "server/API.md"
+  backend_design: "docs/ARCHITECTURE.md"
+  frontend_design: "docs/DESIGN.md"
+  ai_harness: "harness/harness.yaml"
+  change_log: "docs/변경기록.md"
+
+# 확인한 것만 true로 바꾼다. 확인 방법은 docs/변경기록.md에 적는다.
+quality_gates:
+  core_loop_works_without_ai: false
+  quotes_all_in_source: false
+  no_invented_skills_on_tricky_cv: false
+  model_chosen_by_eval: false
+  mobile_390_no_scroll: false
+  sample_passers_labelled: false
+  no_secret_in_repo: false
+  azure_url_checked: false
