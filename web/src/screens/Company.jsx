@@ -124,12 +124,14 @@ export default function Company({ id, body, analysis, added, toggle, back }) {
                   </div>
                   {g.action ? <p>{g.action}</p> : !gapError && <Writing>다음 행동을 쓰는 중입니다</Writing>}
                   {g.source_url && <blockquote>{g.requirement} <SourceLink url={g.source_url} /></blockquote>}
+                  <div className="gap-act">
                   <Courses of={g} />
                   <label className="fill">
                     <input type="checkbox" checked={on} onChange={() => toggle(g.name)} />
                     <span className="box" aria-hidden>{on ? <Check size={15} /> : <Plus size={15} />}</span>
                     {g.name}, 채웠다면
                   </label>
+                  </div>
                 </article>
               )
             })}

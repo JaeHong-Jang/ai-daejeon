@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 load_dotenv(Path(__file__).with_name(".env"))
 
 from . import ai, company, cv, extract, gap, match, search  # noqa: E402  (.env를 먼저 읽는다)
-from .data import BASE_MONTH, BY_ID, COMPANIES, DIR, JOBS  # noqa: E402
+from .data import BASE_MONTH, BY_ID, COMPANIES, JOBS  # noqa: E402
 
 app = FastAPI(title="대전 모의지원")
 DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
@@ -35,6 +35,7 @@ class Experience(BaseModel):
     interns: int = 0
     certs: list[str] = []
     awards: int = 0
+    papers: int = 0
 
 
 class Ask(BaseModel):
@@ -49,7 +50,7 @@ class Ask(BaseModel):
     added: list[str] = []
     sort: Literal["cells", "salary", "prefs", "growth"] = "cells"
     q: str = Field("", max_length=50)
-    band: Literal["", "안정", "적정", "소신", "도전"] = ""
+    band: Literal["", "안정", "적정", "소신", "도전", "위험"] = ""
 
 
 class AskOne(Ask):
@@ -90,7 +91,7 @@ def options():
         "jobs": [{"id": i, "name": j["이름"]} for i, j in JOBS.items()],
         "prefs": [{"id": i, "label": label} for i, label in match.PREFS.items()],
         "gus": ["유성구", "서구", "대덕구", "중구", "동구"],
-        "samples": [{"id": i, "title": t, "job_id": j} for i, (_, t, j) in cv.SAMPLES.items()],
+        "samples": [{"id": i, "title": t, "job_id": j} for i, (_, t, j) in cv.SAMPLES.items() if cv.sample(i)],
     }
 
 
@@ -98,10 +99,9 @@ def options():
 def read_cv(file: UploadFile | None = File(None), text: str = Form(""), sample: str = Form("")):
     try:
         if sample:
-            if sample not in cv.SAMPLES:
+            if not (found := cv.sample(sample)):
                 raise HTTPException(404, "예시 이력서를 찾지 못했습니다.")
-            name = cv.SAMPLES[sample][0]
-            lines = cv.read(name, (DIR / "sample_cvs" / name).read_bytes())
+            lines = cv.read(*found)
         elif file:
             lines = cv.read(file.filename or "", file.file.read(cv.LIMIT + 1))
         else:

@@ -22,7 +22,7 @@ export default function Working({ work, cancel, finish }) {
       <div className="page-head with-action">
         <div>
           <h1>{error ? '분석하지 못했습니다' : !cv ? '이력서를 읽는 중입니다' : !analysis ? 'AI가 이력서에서 근거를 찾는 중입니다' : done ? `역량 ${analysis.skills.length}개를 찾았습니다` : '찾은 근거에 줄을 긋는 중입니다'}</h1>
-          <p>{error ? '다시 시도하거나 처음으로 돌아가 주세요.' : !analysis ? `${cv ? `${cv.lines.length}줄을 읽었습니다. ` : ''}${sec}초째 분석하고 있습니다. ${sec > 8 ? '평소보다 오래 걸립니다. 30초 안에 답이 없으면 역량 사전으로 찾아 드립니다.' : '보통 3~5초 걸립니다.'}` : done ? '줄 그은 문장은 모두 이력서에 있는 그대로입니다.' : `${strokes.length}곳 가운데 ${drawn}곳`}</p>
+          <p>{error ? '다시 시도하거나 처음으로 돌아가 주세요.' : !analysis ? `${cv ? `${cv.lines.length}줄을 읽었습니다. ` : ''}${sec}초째 분석하고 있습니다. ${sec > 12 ? '평소보다 오래 걸립니다. 30초 안에 답이 없으면 역량 사전으로 찾아 드립니다.' : '보통 3~8초 걸립니다.'}` : done ? '줄 그은 문장은 모두 이력서에 있는 그대로입니다.' : `${strokes.length}곳 가운데 ${drawn}곳`}</p>
         </div>
         {error || !analysis ? <button className="outline" onClick={cancel}>{error ? '처음으로' : '그만두기'}</button>
           : done ? <button className="primary" disabled={step < 4} onClick={finish}>{step < 4 ? '회사 맞추는 중' : `대전 회사 ${total}곳 결과 보기`}<ArrowRight size={18} aria-hidden /></button>

@@ -6,7 +6,7 @@ import '../counsel.css'
 export default function Counsel({ cv, analysis, companies, back }) {
   const { skills, missing, experience: e, job } = analysis
   const next = [...missing].sort((a, b) => (b.group === 'required') - (a.group === 'required') || b.weight - a.weight).slice(0, 5)
-  const facts = [['프로젝트', `${e.projects}개`], ['논문·발표', `${e.papers ?? 0}편`], ['인턴', `${e.interns}번`], ['수상', `${e.awards}번`], ['자격증', e.certs.join(', ') || '없음']]
+  const facts = [['프로젝트', `${e.projects}개`], ['논문·발표·특허', `${e.papers ?? 0}건`], ['인턴', `${e.interns}번`], ['수상', `${e.awards}번`], ['자격증', e.certs.join(', ') || '없음']]
 
   return (
     <div className="stack">

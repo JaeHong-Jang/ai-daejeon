@@ -1,12 +1,18 @@
 """이력서를 줄 번호와 쪽 번호가 붙은 글로 바꾼다. 어디에도 저장하지 않는다."""
+import base64
+import gzip
 import io
+import os
 import re
 
 import docx
 import pymupdf
 
+from .data import DIR
+
 LIMIT = 5 * 1024 * 1024
 SAMPLES = {
+    "maker": ("maker.md", "만든 사람 이력서", "data_ai"),  # 개인 이력서라 저장소에 없다
     "backend": ("sample_cv_backend.md", "컴퓨터공학과 4학년 (가상 인물)", "backend_web"),
     "mechanical": ("sample_cv_mechanical.md", "기계공학과 4학년 (가상 인물)", "mechanical_robot"),
 }
@@ -14,6 +20,19 @@ SAMPLES = {
 
 class CvError(ValueError):
     pass
+
+
+def sample(sid):
+    """예시 이력서의 (파일 이름, 내용). 만든 사람 이력서는 파일이 없으면 환경변수(gzip한 뒤 base64)에서 읽고, 둘 다 없으면 None."""
+    if sid not in SAMPLES:
+        return None
+    path = DIR / "sample_cvs" / SAMPLES[sid][0]
+    if path.exists():
+        return path.name, path.read_bytes()
+    try:
+        return path.name, gzip.decompress(base64.b64decode(os.environ["MAKER_CV_B64"]))
+    except Exception:  # 값이 없거나 잘못 들어가도 첫 화면은 떠야 한다
+        return None
 
 
 def _pages(name, blob):

@@ -7,7 +7,7 @@ from langchain_core.runnables import RunnableLambda
 
 from server import ai, extract, private
 
-EMPTY = {"found": [], "projects": 0, "interns": [], "certs": [], "awards": 0}
+EMPTY = {"found": [], "projects": 0, "interns": [], "papers": [], "certs": [], "awards": 0}
 
 
 class Fake:
@@ -79,3 +79,10 @@ def test_missed_intern_and_certs_are_found_by_code(monkeypatch):
 
 def test_spaced_name_in_label_is_hidden():
     assert private.hide_all(["이력서", "이름: 박 서 연", "박서연은 서버를 만들었습니다"]) == ["이력서", "이름: ○ ○ ○", "○○○은 서버를 만들었습니다"]
+
+
+def test_papers_are_counted_by_code(monkeypatch):
+    lines = lines_of("영상 분할 모델 논문, 한국정보과학회 학술발표 (2025.06)", "제1저자로 국제 학회에 논문을 게재했습니다 (2026.02)", "현재 후속 논문을 준비 중입니다", "최신 논문을 읽고 정리했습니다")
+    quotes = [x["text"] for x in lines]
+    assert answer(monkeypatch, lines, papers=[quotes[0], quotes[1], quotes[1], "이력서에 없는 논문"])["papers"] == 2
+    assert extract.by_rule(lines, "data_ai")["papers"] == 2

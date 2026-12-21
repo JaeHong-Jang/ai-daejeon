@@ -6,7 +6,7 @@ PREFS = {"balance": "칼퇴·워라밸", "mood": "분위기", "salary": "연봉 
 
 
 def score(job_id, have, exp):
-    """내 점수(0~100) = 필수 50 + 우대 20 + 경험 20 + 자격·수상 10."""
+    """내 점수(0~100) = 필수 50 + 우대 20 + 경험 20 + 자격 6 + 수상·논문 4."""
     have = set(have)
     parts = {}
     for g in ("required", "preferred"):
@@ -14,7 +14,7 @@ def score(job_id, have, exp):
         parts[g] = 100 * sum(r["weight"] for r in reqs if r["name"] in have) / sum(r["weight"] for r in reqs)
     need = JOBS[job_id]["경험기준"]["프로젝트수"]
     parts["experience"] = min(1, exp["projects"] / need) * 60 + (40 if exp["interns"] else 0)
-    parts["certs"] = min(100, (60 if exp["certs"] else 0) + (40 if exp["awards"] else 0))
+    parts["certs"] = min(100, (60 if exp["certs"] else 0) + (40 if exp["awards"] or exp.get("papers") else 0))
     total = parts["required"] * 0.5 + parts["preferred"] * 0.2 + parts["experience"] * 0.2 + parts["certs"] * 0.1
     return {"total": round(total, 1), **{k: round(v, 1) for k, v in parts.items()}, "gate": parts["required"] < 50}
 
@@ -42,7 +42,7 @@ def cells(total, line, gate):
 
 
 def band(n):
-    return "안정" if n >= 8 else "적정" if n >= 6 else "소신" if n >= 4 else "도전"
+    return "안정" if n >= 8 else "적정" if n >= 6 else "소신" if n >= 4 else "도전" if n >= 2 else "위험"
 
 
 def preference(pid, c, job_id, gu):
@@ -85,7 +85,9 @@ SORTS = {
 }
 
 
-GOOD = ("안정", "적정")
+BANDS = ("안정", "적정", "소신", "도전", "위험")
+GOOD = BANDS[:2]
+PAY = (2400, 2600, 2800, 3000, 3200, 3500, 4000, 4500, 5000, 5500, 6000, 7000)  # 화면의 희망 연봉 단계(만 원)와 같다
 FEW = 5  # 맞는 회사가 이보다 적으면 무엇을 풀면 되는지 함께 알려 준다
 
 
@@ -109,7 +111,7 @@ def relax(pool, prefs, gus, min_salary, must):
         out.append({"label": "대전 전체로 넓히기", "patch": {"gus": []}, "count": count([], min_salary, must)})
     if min_salary:
         rest = sorted((x["reach"] for x in pool if not misses(x, gus, 0, must)), reverse=True)
-        lower = rest[min(FEW, len(rest)) - 1] // 100 * 100 if rest else 0
+        lower = max((p for p in PAY if rest and p <= rest[min(FEW, len(rest)) - 1]), default=0)
         if 0 < lower < min_salary:
             out.append({"label": f"희망 연봉을 {lower:,}만 원으로 낮추기", "patch": {"min_salary": lower}, "count": count(gus, lower, must)})
     if must and prefs:
@@ -140,7 +142,7 @@ def matches(job_id, have, exp, prefs, gu, added, sort, q, only="", gus=(), min_s
     every.sort(key=SORTS[sort])
     fits = [x for x in every if not misses(x, gus, min_salary, must)]
     pool, found = ([x for x in part if q.strip().lower() in x["name"].lower()] for part in (every, fits))
-    bands = {b: 0 for b in ("안정", "적정", "소신", "도전")}
+    bands = {b: 0 for b in BANDS}
     for x in found:
         bands[x["band"]] += 1
     shown = [x for x in found if x["band"] == only] if only else found

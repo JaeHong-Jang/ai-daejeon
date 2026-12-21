@@ -1,0 +1,476 @@
+{
+ "프로그래밍 언어": {
+  "title": "자바프로그래밍",
+  "by": "숙명여자대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=a8666a057f452c28",
+  "kind": "강의"
+ },
+ "SQL": {
+  "title": "데이터베이스 구축- SQL 활용",
+  "by": "한국공학대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=7c5234a74b0046fe",
+  "kind": "강의"
+ },
+ "백엔드 프레임워크": {
+  "title": "스프링과 JPA를 이용한 웹개발",
+  "by": "국립금오공과대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=5e6aec4a9ae2dd45",
+  "kind": "강의"
+ },
+ "데이터베이스 설계": {
+  "title": "데이터베이스",
+  "by": "한국공학대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=a45bbf7abe190eda",
+  "kind": "강의"
+ },
+ "REST API": {
+  "title": "서버웹프로그래밍",
+  "by": "한성대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=dbee23ec8cc26404",
+  "kind": "강의"
+ },
+ "Git": {
+  "title": "Git CLI 버전관리",
+  "by": "생활코딩",
+  "url": "https://opentutorials.org/course/3839",
+  "kind": "강의"
+ },
+ "클라우드": {
+  "title": "클라우드 인프라 구축 및 활용",
+  "by": "부산디지털대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=5d286835fd5cde8c",
+  "kind": "강의"
+ },
+ "프론트엔드 개발": {
+  "title": "웹 프로그래밍 입문, HTML5와 CSS5",
+  "by": "동덕여자대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=4514ad3321351757",
+  "kind": "강의"
+ },
+ "네트워크": {
+  "title": "컴퓨터네트워크",
+  "by": "한양대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=6166c077e545b736",
+  "kind": "강의"
+ },
+ "정보처리기사": {
+  "title": "정보처리기사 시험 안내",
+  "by": "Q-Net 한국산업인력공단",
+  "url": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=1320",
+  "kind": "시험"
+ },
+ "Docker": {
+  "title": "Docker 입구 수업",
+  "by": "생활코딩",
+  "url": "https://opentutorials.org/course/4781",
+  "kind": "강의"
+ },
+ "Python": {
+  "title": "파이썬 배우기",
+  "by": "대전대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=ff16af06c0350bbd",
+  "kind": "강의"
+ },
+ "머신러닝": {
+  "title": "비전공자를 위한 머신러닝 기초",
+  "by": "국립금오공과대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=9e111d408097a368",
+  "kind": "강의"
+ },
+ "데이터분석": {
+  "title": "경영데이터분석의 이론과 실제",
+  "by": "안양대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=e5e7b3f8151e56b7",
+  "kind": "강의"
+ },
+ "통계분석": {
+  "title": "경영통계학",
+  "by": "인천대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=f78cc1d3220072cf",
+  "kind": "강의"
+ },
+ "딥러닝 프레임워크": {
+  "title": "딥러닝 알고리즘",
+  "by": "한양대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=22683b86de688cbc",
+  "kind": "강의"
+ },
+ "LLM·자연어처리": {
+  "title": "자연어처리",
+  "by": "중앙대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=da6602c011280fea",
+  "kind": "강의"
+ },
+ "빅데이터분석기사": {
+  "title": "빅데이터분석기사 시험 안내",
+  "by": "한국데이터산업진흥원",
+  "url": "https://www.dataq.or.kr/www/sub/a_07.do",
+  "kind": "시험"
+ },
+ "ADsP": {
+  "title": "데이터분석 준전문가 시험 안내",
+  "by": "한국데이터산업진흥원",
+  "url": "https://www.dataq.or.kr/www/sub/a_06.do",
+  "kind": "시험"
+ },
+ "문서작성": {
+  "title": "대학글쓰기",
+  "by": "단국대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=1371e981f94c84af",
+  "kind": "강의"
+ },
+ "생물정보학": {
+  "title": "생물정보학과 신약개발",
+  "by": "K-MOOC",
+  "url": "http://www.kocw.net/home/cview.do?cid=2eed318760b3429b",
+  "kind": "강의"
+ },
+ "반도체 공정": {
+  "title": "반도체공정장비",
+  "by": "울산과학대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=866d7aad2d15c838",
+  "kind": "강의"
+ },
+ "장비 유지보수": {
+  "title": "반도체공정장비",
+  "by": "울산과학대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=866d7aad2d15c838",
+  "kind": "강의"
+ },
+ "측정·분석": {
+  "title": "계측공학",
+  "by": "국민대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=d0cf76e8bfc027ef",
+  "kind": "강의"
+ },
+ "클린룸": {
+  "title": "반도체제조공학",
+  "by": "세종대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=e884c066875a7830",
+  "kind": "강의"
+ },
+ "안전관리": {
+  "title": "산업안전공학특론",
+  "by": "국립금오공과대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=535320871ad6af24",
+  "kind": "강의"
+ },
+ "박막·증착 공정": {
+  "title": "박막공학",
+  "by": "세종대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=ee4e9ac03bf07987",
+  "kind": "강의"
+ },
+ "분석장비 운용": {
+  "title": "기기분석1",
+  "by": "건국대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=4a0be16fa558df3c",
+  "kind": "강의"
+ },
+ "PLC": {
+  "title": "XG5000을 이용한 PLC 프로그래밍",
+  "by": "대구가톨릭대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=20812c48bbb899f4",
+  "kind": "강의"
+ },
+ "회로도 판독": {
+  "title": "회로이론",
+  "by": "중앙대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=4dc2c6e49aa883cd",
+  "kind": "강의"
+ },
+ "자동제어": {
+  "title": "자동제어",
+  "by": "국립금오공과대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=64b07273b7984f6b",
+  "kind": "강의"
+ },
+ "전자기사": {
+  "title": "전자기사 시험 안내",
+  "by": "Q-Net 한국산업인력공단",
+  "url": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=1170",
+  "kind": "시험"
+ },
+ "3D CAD": {
+  "title": "3D CAD",
+  "by": "동명대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=6feb4dc19002393e",
+  "kind": "강의"
+ },
+ "기계제도": {
+  "title": "기계제도",
+  "by": "대림대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=29920346248b86ba",
+  "kind": "강의"
+ },
+ "기계요소설계": {
+  "title": "기계요소설계",
+  "by": "국민대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=f0d66bf8a1b29498",
+  "kind": "강의"
+ },
+ "기계재료": {
+  "title": "기계재료",
+  "by": "국립목포대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=c72d3238759685da",
+  "kind": "강의"
+ },
+ "AutoCAD": {
+  "title": "CAD",
+  "by": "인제대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=2aa04d81f71477ac",
+  "kind": "강의"
+ },
+ "구조해석": {
+  "title": "유한요소구조해석",
+  "by": "인천대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=fb42503141c54210",
+  "kind": "강의"
+ },
+ "로봇 시스템": {
+  "title": "48시간만에 끝내는 로봇공학",
+  "by": "국립금오공과대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=11f6545e07fc5d1f",
+  "kind": "강의"
+ },
+ "유공압": {
+  "title": "유공압시스템",
+  "by": "건국대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=29d6bdb3dc778733",
+  "kind": "강의"
+ },
+ "일반기계기사": {
+  "title": "기계요소설계1 핵심이론 및 문제풀이",
+  "by": "국립금오공과대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=ab305815c96375bf",
+  "kind": "강의"
+ },
+ "ROS": {
+  "title": "ROS(Robot Operating System) 표준 프로그래밍",
+  "by": "동서대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=4afab53f8c7a3368",
+  "kind": "강의"
+ },
+ "세포배양": {
+  "title": "세포생물학",
+  "by": "대구가톨릭대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=4a3815767591902b",
+  "kind": "강의"
+ },
+ "분자생물학 실험": {
+  "title": "분자생물학",
+  "by": "건양대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=71c83d843196cd55",
+  "kind": "강의"
+ },
+ "ELISA": {
+  "title": "면역학",
+  "by": "덕성여자대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=93cb3840ad226a41",
+  "kind": "강의"
+ },
+ "단백질 정제": {
+  "title": "생화학",
+  "by": "창신대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=54b84017459151de",
+  "kind": "강의"
+ },
+ "PCR": {
+  "title": "유전학의 이해",
+  "by": "건국대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=f814a1dafaa3a8e7",
+  "kind": "강의"
+ },
+ "동물실험": {
+  "title": "실험동물학 및 실습",
+  "by": "신구대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=e5993b3575365e90",
+  "kind": "강의"
+ },
+ "HPLC": {
+  "title": "바이오기기 분석화학 및 실험",
+  "by": "건국대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=2b83c018e18ced58",
+  "kind": "강의"
+ },
+ "줄기세포·오가노이드": {
+  "title": "줄기세포학",
+  "by": "영남대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=5f0349d246cd2ddf",
+  "kind": "강의"
+ },
+ "Western blot": {
+  "title": "생화학 Ⅱ 및 실험",
+  "by": "신라대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=13617b3843c1067e",
+  "kind": "강의"
+ },
+ "영어": {
+  "title": "비즈니스영어",
+  "by": "성균관대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=767dde44902acf47",
+  "kind": "강의"
+ },
+ "GMP": {
+  "title": "바이오GMP",
+  "by": "건양대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=18dd9fbd6aca3e02",
+  "kind": "강의"
+ },
+ "품질관리": {
+  "title": "품질경영",
+  "by": "강남대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=362963672621b7f6",
+  "kind": "강의"
+ },
+ "품질검사": {
+  "title": "통계적 공정관리",
+  "by": "영남대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=d8cd03a83955253e",
+  "kind": "강의"
+ },
+ "QC 7가지 도구": {
+  "title": "통계적 공정관리",
+  "by": "영남대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=d8cd03a83955253e",
+  "kind": "강의"
+ },
+ "계측기 사용": {
+  "title": "계측공학",
+  "by": "국민대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=d0cf76e8bfc027ef",
+  "kind": "강의"
+ },
+ "공정개선": {
+  "title": "생산관리",
+  "by": "충북대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=d3133cf6920c9a84",
+  "kind": "강의"
+ },
+ "품질경영시스템 심사": {
+  "title": "품질경영",
+  "by": "강남대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=362963672621b7f6",
+  "kind": "강의"
+ },
+ "정밀측정산업기사": {
+  "title": "정밀측정산업기사 시험 안내",
+  "by": "Q-Net 한국산업인력공단",
+  "url": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=2104",
+  "kind": "시험"
+ },
+ "품질경영기사": {
+  "title": "통계적 품질관리",
+  "by": "중앙대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=cd5b1ea3d41ca25a",
+  "kind": "강의"
+ },
+ "통계적 품질관리": {
+  "title": "통계적 품질관리",
+  "by": "중앙대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=cd5b1ea3d41ca25a",
+  "kind": "강의"
+ },
+ "6시그마": {
+  "title": "6시그마개론",
+  "by": "대림대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=f28a95cfe34a9dfb",
+  "kind": "강의"
+ },
+ "연구과제 관리": {
+  "title": "프로젝트관리",
+  "by": "한양대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=c80ce0f84a15e96e",
+  "kind": "강의"
+ },
+ "연구비 관리": {
+  "title": "초보연구자를 위한 환경기술개발(R&D) 사업 실무",
+  "by": "한국환경산업기술원",
+  "url": "http://www.kocw.net/home/cview.do?cid=56e9e2fc40490745",
+  "kind": "강의"
+ },
+ "OA 활용": {
+  "title": "엑셀/파이썬 마이크로러닝",
+  "by": "강원권역센터",
+  "url": "http://www.kocw.net/home/cview.do?cid=483d5052f827777d",
+  "kind": "강의"
+ },
+ "의사소통": {
+  "title": "의사소통과 문제해결",
+  "by": "대전보건대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=10fd7ac34f92c9d0",
+  "kind": "강의"
+ },
+ "연구비관리시스템": {
+  "title": "범부처통합연구지원시스템(IRIS)",
+  "by": "정부 공식 누리집",
+  "url": "https://www.iris.go.kr/",
+  "kind": "누리집"
+ },
+ "국가연구개발사업 이해": {
+  "title": "전주기적 연구관리",
+  "by": "과학기술연합대학원대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=87890156b1c3db96",
+  "kind": "강의"
+ },
+ "사업 기획·운영": {
+  "title": "사업계획서 작성",
+  "by": "대구가톨릭대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=60bbed47aba437d9",
+  "kind": "강의"
+ },
+ "행정 업무 경험": {
+  "title": "행정학개론",
+  "by": "삼육대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=22772cb264c6b29f",
+  "kind": "강의"
+ },
+ "회계": {
+  "title": "회계원리",
+  "by": "경운대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=00e39696d45ea7a5",
+  "kind": "강의"
+ },
+ "협업": {
+  "title": "의사소통과 문제해결",
+  "by": "대전보건대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=10fd7ac34f92c9d0",
+  "kind": "강의"
+ },
+ "ERP": {
+  "title": "ERP 개론",
+  "by": "국민대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=ce5b7491f2d0c2f7",
+  "kind": "강의"
+ },
+ "인사·노무": {
+  "title": "인적자원관리",
+  "by": "강남대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=6c983ba810bb1ae8",
+  "kind": "강의"
+ },
+ "구매관리": {
+  "title": "구매공급관리",
+  "by": "고려대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=ff4e64d040c44e3a",
+  "kind": "강의"
+ },
+ "예산관리": {
+  "title": "재무관리",
+  "by": "서울시립대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=3e20cd75f524459a",
+  "kind": "강의"
+ },
+ "컴퓨터활용능력": {
+  "title": "컴퓨터활용능력 시험 안내",
+  "by": "대한상공회의소",
+  "url": "https://license.korcham.net/co/examguide.do?cd=0103",
+  "kind": "시험"
+ },
+ "전산회계": {
+  "title": "회계원리",
+  "by": "경운대학교",
+  "url": "http://www.kocw.net/home/cview.do?cid=00e39696d45ea7a5",
+  "kind": "강의"
+ }
+}

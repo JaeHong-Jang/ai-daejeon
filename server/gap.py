@@ -59,7 +59,7 @@ def _gaps(reqs, job_id, owned, exp, line, n):
         if r["name"] not in owned:
             after = score(job_id, [*owned, r["name"]], exp)
             m = cells(after["total"], line, after["gate"])
-            out.append((after["total"], {**{k: r[k] for k in ("name", "group", "requirement", "source_url")}, "gain": m - n, "to_cells": m,
+            out.append((after["total"], {**{k: r[k] for k in ("name", "group", "requirement", "source_url", "course")}, "gain": m - n, "to_cells": m,
                                          "to_band": band(m), "action": _action(r["name"])}))
     return [g for _, g in sorted(out, key=lambda x: -x[0])[:3]]
 

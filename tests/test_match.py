@@ -48,13 +48,13 @@ def test_cut_line_range(job):
 
 @pytest.mark.parametrize("job", JOBS)
 def test_all_bands_reachable(job):
-    """이력서에 따라 네 구간이 모두 나올 수 있어야 한다."""
+    """이력서에 따라 다섯 구간이 모두 나올 수 있어야 한다."""
     seen = set()
     names = reqs(job)
     for k in range(len(names) + 1):
         for exp in (NONE, FULL):
             seen |= {b for b, n in match.matches(job, names[:k], exp, [], "", [], "cells", "")["bands"].items() if n}
-    assert seen == {"안정", "적정", "소신", "도전"}
+    assert seen == {"안정", "적정", "소신", "도전", "위험"}
 
 
 def test_capped_salary_has_no_range():

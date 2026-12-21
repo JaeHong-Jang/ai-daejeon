@@ -95,10 +95,13 @@ def _fits(company, job):
 POOL = {jid: [c for c in COMPANIES if _fits(c, job)] for jid, job in JOBS.items()}
 
 
+COURSES = _json("courses.json")  # 역량마다 배울 곳 하나. 링크는 이 파일에 있는 것만 쓰고 AI가 만들지 않는다
+
+
 def requirements(job):
-    """직무의 역량을 (이름, 묶음, 가중치, 근거 문장, 출처)로 편다."""
+    """직무의 역량을 (이름, 묶음, 가중치, 근거 문장, 출처, 배울 곳)으로 편다."""
     return [
-        {"name": x["역량"], "group": g, "weight": x["가중치"], "requirement": x["근거문장"], "source_url": x["출처URL"]}
+        {"name": x["역량"], "group": g, "weight": x["가중치"], "requirement": x["근거문장"], "source_url": x["출처URL"], "course": COURSES.get(x["역량"])}
         for g, key in (("required", "필수역량"), ("preferred", "우대역량"))
         for x in job[key]
     ]

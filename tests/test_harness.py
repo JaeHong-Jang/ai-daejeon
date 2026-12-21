@@ -1,10 +1,12 @@
 """하네스 선언이 실제 코드와 같은지."""
+import json
 import re
 
 import yaml
 from conftest import ROOT
 
 from server import extract
+from server.data import JOBS, requirements
 
 H = yaml.safe_load((ROOT / "harness/harness.yaml").read_text(encoding="utf-8"))
 
@@ -59,3 +61,12 @@ def test_every_gate_is_declared_and_every_agent_has_a_fallback():
 def test_claude_is_called_through_one_door():
     for p in (ROOT / "server").glob("*.py"):
         assert "ChatAnthropic" not in p.read_text(encoding="utf-8") or p.name == "ai.py"
+
+
+def test_every_skill_has_a_checked_course():
+    courses = json.loads((ROOT / "data/daejeon_jobs_20261221/courses.json").read_text(encoding="utf-8"))
+    for job in JOBS.values():
+        for r in requirements(job):
+            c = courses[r["name"]]
+            assert c["title"] and c["by"] and c["kind"] in {"강의", "시험", "누리집"}
+            assert c["url"].startswith(("https://", "http://www.kocw.net/home/cview.do?cid="))

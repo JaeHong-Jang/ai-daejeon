@@ -63,10 +63,10 @@ export default function Skills({ cv, analysis, total, next, again }) {
             </ul>
           </section>
           <section className="card pad" aria-labelledby="h-exp">
-            <div className="section-head"><h2 id="h-exp">경험, 논문, 자격</h2><span className="note">{mode === 'ai' ? 'AI 분석' : '사전 방식'}</span></div>
+            <div className="section-head"><h2 id="h-exp">경험, 연구, 자격</h2><span className="note">{mode === 'ai' ? 'AI 분석' : '사전 방식'}</span></div>
             <dl className="facts">
               <div><dt>프로젝트</dt><dd>{experience.projects}개</dd></div>
-              <div><dt>논문·발표</dt><dd>{experience.papers ?? 0}편</dd></div>
+              <div><dt>논문·발표·특허</dt><dd>{experience.papers ?? 0}건</dd></div>
               <div><dt>인턴</dt><dd>{experience.interns}회</dd></div>
               <div><dt>수상</dt><dd>{experience.awards}회</dd></div>
               <div><dt>자격증</dt><dd>{experience.certs.length ? experience.certs.join(', ') : '없음'}</dd></div>
